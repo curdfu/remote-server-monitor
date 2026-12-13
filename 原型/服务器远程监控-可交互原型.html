@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>服务器远程监控 · 交互设计稿</title>
+<style>
+:root {
+  --bg:#f4f6f8; --panel:#fff; --quiet:#f0f3f5; --ink:#172531; --sub:#435361; --muted:#5d6d79; --rule:#dee5e9; --hair:#e9eef1; --track:#e7edf0; --outline:#cdd7de;
+  --accent:#076f7b; --signal:#06838c; --tint:#e9f6f5; --ok:#17714f; --dot:#179661; --warn:#965307; --hot:#ca7d24; --sand:#fff4e2; --danger:#b23737; --memory:#5477a1; --secondary:#7c93ad; --other:#83949f; --rest:#c5d0d9; --on-accent:#fff;
+  --shadow:0 1px 3px rgb(32 51 68 / 3%); --lift:0 14px 42px #1427331c; --font:'Segoe UI Variable Text','Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif; --num:'Segoe UI Variable Display','Segoe UI','Helvetica Neue',Arial,sans-serif; --mono:'Cascadia Mono','SFMono-Regular',Consolas,monospace;
+  --xs:12px; --sm:13px; --base:14px; --label:16px; --title:24px; --value:42px; --pad:24px; --gap:18px; --gutter:clamp(32px,4.15vw,80px); --radius:14px; --small:8px; --speed:150ms; --ease:cubic-bezier(.22,1,.36,1); color-scheme:light;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark; --bg:#121619; --panel:#1c2226; --quiet:#252d32; --ink:#eef4f7; --sub:#ccd5dc; --muted:#a0b0bb; --rule:#323c42; --hair:#30393f; --track:#313c43; --outline:#48565f; --shadow:none;
+  --signal:#58c6c6; --accent:#78d6d4; --tint:#203c3e; --on-accent:#102526; --ok:#94dbb7; --dot:#64d89c; --warn:#f2ba71; --hot:#e6a154; --sand:#3e3021; --danger:#ff9d91; --memory:#94b4e1; --secondary:#809dc3; --other:#798e98; --rest:#495963; --lift:0 18px 44px #0004;
+}
+*{box-sizing:border-box}body,h1,h2,h3,p,dl,dd,ol,figure{margin:0}body{background:var(--bg);color:var(--ink);font:var(--base)/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}h1,h2,h3,b,strong{font-weight:600}h1{font-size:var(--title);line-height:1.36;letter-spacing:-.02em}h2{font-size:17px;line-height:1.5}h3{font-size:var(--base)}a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit;min-width:0}button,select,summary{cursor:pointer}button{padding:0;border:0;background:none;letter-spacing:.012em}button,a,select{transition:background-color var(--speed),color var(--speed),border-color var(--speed)}button:active{transform:translateY(1px)}button:disabled{opacity:.52;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select{background:var(--panel);border:1px solid var(--outline);border-radius:var(--small);padding:7px 11px;max-width:100%;height:38px}svg{display:block}small,.small{font-size:var(--sm);letter-spacing:.01em;color:var(--muted)}[hidden]{display:none!important}.num{font-family:var(--num);font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.line{display:flex;align-items:center;gap:8px}.space{display:flex;align-items:center;justify-content:space-between;gap:12px}.icon{flex-shrink:0;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}.appmark{width:22px;height:22px;flex:none}.wrap{width:calc(100% - 2 * var(--gutter));max-width:1440px;margin-inline:auto}.top{background:var(--panel);border-bottom:1px solid var(--rule)}.bar{height:68px;display:flex;align-items:center;gap:clamp(36px,5.4vw,94px)}.wordmark{gap:11px;font-size:18px;font-weight:600;letter-spacing:.01em;white-space:nowrap}.logo{color:var(--signal);flex:none}.bar nav{display:flex;align-self:stretch;gap:34px}.bar a{position:relative;font-size:15px;padding-inline:6px;color:var(--sub);font-weight:500;white-space:nowrap}.bar a[aria-current],.bar a:hover{color:var(--accent)}.bar a[aria-current]{font-weight:600}.bar a[aria-current]::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--signal);border-radius:2px 2px 0 0}.top-tools{margin-left:auto;gap:16px;font-size:var(--sm);color:var(--muted);white-space:nowrap}.split{width:1px;height:17px;background:var(--rule);flex:none}.health{font-size:var(--sm);min-height:36px;color:var(--sub)}.dot{display:inline-block;width:7px;height:7px;background:var(--dot);border-radius:50%}.square,.btn,.text-link,.select-control{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-weight:500;color:var(--sub);min-height:36px;border-radius:var(--small);white-space:nowrap;font-size:var(--sm)}.square{width:36px;flex:none}.btn,.select-control{padding:0 14px;border:1px solid var(--outline);background:var(--panel)}.btn:hover,.square:hover,.select-control:hover{background:var(--quiet);color:var(--ink)}.primary,.primary:hover{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}.primary:hover{opacity:.9}.text-link:hover,.health:hover{color:var(--accent)}.select-control{position:relative;gap:7px}.select-control select{position:absolute;inset:0;width:100%;height:100%;opacity:0}.select-control:focus-within{outline:2px solid var(--accent);outline-offset:2px}.top-tools .square{margin-left:-4px}.page-head{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:12px}.title-block,.actions{display:flex;align-items:center;gap:16px}.actions{gap:10px}.meta{display:flex;align-items:center;gap:12px;font-size:var(--sm);color:var(--muted)}.meta .line{gap:6px}.meta b{font-weight:500;color:var(--sub)}.updated{margin-right:6px}.stack{display:grid;gap:var(--gap);min-width:0}.sheet{background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.duo{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:var(--gap)}main{padding-bottom:32px}.key-grid{display:grid;grid-template-columns:1fr 1fr 1fr .94fr;padding:23px 0}.gauge,.aux{padding:0 clamp(20px,2.05vw,34px);min-width:0}.key-grid>*+*{border-left:1px solid var(--rule)}.gauge-label{color:var(--sub);font-weight:500;gap:9px}.gauge-label svg,.aux svg{color:var(--muted)}.flag{display:inline-flex;align-items:center;gap:4px;font-size:var(--xs);font-weight:500;color:var(--warn);padding:1px 6px;background:var(--sand);border-radius:5px}.flag svg{color:inherit}.reading{font:600 var(--value)/1.16 var(--num);letter-spacing:-.036em;white-space:nowrap;font-variant-numeric:tabular-nums}.reading .unit{font:500 20px/1.2 var(--num);margin-left:5px;letter-spacing:0;color:var(--sub)}.reading .pct{margin-left:3px}.gauge-body{position:relative;margin:6px 0 7px;display:flex;align-items:center;justify-content:space-between;gap:14px}.spark{min-width:0;flex:1;max-width:132px;height:45px;overflow:visible}.hint{color:var(--muted);font-size:var(--sm);display:flex;gap:6px;white-space:nowrap}.hint b{color:var(--sub);font-weight:500}.warning,.warning .unit{color:var(--warn)}.aux{display:grid;align-content:space-between;gap:8px;color:var(--sub)}.aux .line{gap:9px}.aux b{font:600 17px/1.4 var(--num);color:var(--ink);white-space:nowrap}.aux b small{color:var(--sub);font-weight:400}.aux .mobile-temp{display:none}.card-head{min-height:68px;padding:16px var(--pad) 12px}.card-head .small{font-size:var(--sm)}.card-head .split{height:14px;margin:0 3px}.seg{display:inline-flex;padding:3px;gap:3px;border-radius:9px;background:var(--quiet);align-items:center}.seg button{font-size:var(--sm);padding:4px 13px;line-height:22px;color:var(--sub);border-radius:6px;white-space:nowrap;font-weight:500;min-height:30px}.seg button:hover{color:var(--accent)}.seg button[aria-pressed=true]{color:var(--accent);background:var(--panel);box-shadow:0 1px 4px #0d24331c;font-weight:600}.plot-sheet{display:flex;flex-direction:column}.plot{position:relative;margin:0 var(--pad) 18px;min-height:235px;flex:1;user-select:none;touch-action:pan-y}.plot svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible;cursor:crosshair}.plot text,.hist text{font:var(--xs) var(--num);fill:var(--muted);font-variant-numeric:tabular-nums}.plot .value-tag{font-size:var(--xs);fill:var(--ink);font-weight:600}.tooltip{position:absolute;inset:auto auto auto 0;z-index:3;background:var(--panel);color:var(--sub);border:1px solid var(--outline);border-radius:8px;box-shadow:var(--lift);pointer-events:none;white-space:nowrap;padding:7px 12px;font-size:var(--sm)}.tooltip b{margin-left:10px;color:var(--ink)}.list{padding:0 var(--pad) 10px}.row{display:grid;align-items:center;column-gap:14px;min-width:0;min-height:46px}.row+.row{border-top:1px solid var(--hair)}.row.hd{font-size:var(--xs);font-weight:400;color:var(--muted);min-height:30px;padding:0 0 6px;letter-spacing:.012em}.row.hd+.row{border-color:var(--rule)}.proc{grid-template-columns:20px minmax(90px,1fr) 56px minmax(108px,36%)}.identity{min-width:0;gap:11px;color:var(--ink);font-weight:500}.identity span{overflow-wrap:anywhere}.rank,.pid{font-family:var(--num);font-size:var(--sm);color:var(--muted)}.end{text-align:right;justify-content:flex-end}.measure{display:flex;align-items:center;gap:14px}.measure b{width:48px;text-align:right}.track{display:block;flex:1;min-width:0;border-radius:5px;height:6px;background:var(--track);overflow:hidden}.track>i{display:block;width:var(--amount);background:var(--bar,var(--signal));height:100%;border-radius:inherit}.proc:not(.hd) .measure b{color:var(--ink)}.drive{grid-template-columns:minmax(80px,.75fr) minmax(105px,1.55fr) minmax(85px,1fr) 64px}.drive .line,.disk .line{gap:10px}.drive .icon,.disk .icon{color:var(--muted)}.drive .measure b{font-weight:500}.disk{grid-template-columns:minmax(0,1fr) auto}.disk .line{overflow-wrap:anywhere}.disk b{white-space:nowrap;font-size:15px}.lower .card-head{min-height:60px}.lower .row:not(.hd){min-height:43px}.lower .track{height:7px}.caption{font-size:var(--xs);color:var(--muted)}.lower .list{padding-bottom:13px}.lower .row.hd{min-height:27px}.lower .drive b:first-child{font-weight:500}
+/* Secondary views */
+.network-summary{display:grid;grid-template-columns:1fr .85fr .85fr 1.75fr;padding-block:24px;align-items:center}.total,.distribution{padding:0 var(--pad);min-width:0}.total+.total,.distribution{border-left:1px solid var(--rule)}.network-summary .reading{font-size:34px;margin-top:8px}.network-summary .unit{font-size:17px}.total:not(:first-child) .reading{font-size:28px}.total .line,.distribution .dist-label{color:var(--sub);font-weight:500}.up{color:var(--accent)}.down{color:var(--memory)}.band{display:flex;height:10px;overflow:hidden;border-radius:5px;margin:14px 0 12px;gap:2px}.band i{background:var(--fill);flex:var(--part)}.key{display:flex;flex-wrap:wrap;gap:7px 15px}.key span{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:var(--xs);color:var(--sub)}.key i{width:8px;height:8px;border-radius:2px;background:var(--fill)}.net-head{min-height:76px}.net-head .line{gap:12px}.net-head .actions{gap:16px}.network-list .list{padding-bottom:7px}.net-row{grid-template-columns:30px minmax(148px,1.35fr) minmax(80px,.8fr) minmax(80px,.8fr) minmax(190px,1.35fr) minmax(80px,.7fr) 18px;min-height:58px;gap:22px}.net-row.hd{padding-bottom:10px;min-height:34px}.net-row .identity{font-size:15px}.net-row .measure b{font-size:var(--sm);font-weight:400;color:var(--sub)}.net-row:not(.hd){width:100%;text-align:left;font-family:var(--num);letter-spacing:0}.net-row:not(.hd):hover{background:var(--quiet);box-shadow:12px 0 var(--quiet),-12px 0 var(--quiet)}.net-row:not(.hd)>b{font-size:15px;text-align:right}.net-row:not(.hd)>svg{color:var(--muted)}.net-row .track i{background:var(--signal)}.mobile-flow{display:none}.zero{padding:44px 0;text-align:center;color:var(--muted)}.zero button{display:block;margin:12px auto}.net-bottom{padding:12px var(--pad);border-top:1px solid var(--rule)}.net-when{color:var(--muted);font-size:var(--sm)}.hist{height:203px;position:relative;margin-top:14px}.hist svg{width:100%;height:100%}.hist rect[data-pos]:hover{fill:var(--accent)}.details{margin-top:15px}.details summary{padding:10px 0;color:var(--sub);font-size:var(--sm)}.time-row{grid-template-columns:1.25fr repeat(2,1fr);min-height:38px;padding-block:4px;font-size:var(--sm)}.detail-stats{display:flex;gap:10px 24px;flex-wrap:wrap;margin:16px 0 10px}.detail-stats b{margin-left:8px}.path{overflow-wrap:anywhere;color:var(--muted);font:var(--xs)/1.65 var(--mono)}.subline{padding:0 var(--pad);margin:0 0 16px}.profile-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:2px var(--pad) 20px}.profile{border:1px solid var(--rule);border-radius:10px;text-align:left;padding:18px;display:grid;gap:8px;color:var(--sub)}.profile:hover{border-color:var(--secondary)}.profile[aria-pressed=true]{background:var(--tint);border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}.profile[aria-pressed=true] .space{color:var(--accent)}.profile[aria-pressed=true] small{color:var(--sub)}.profile .space{color:var(--ink);font-size:var(--label)}.radio{height:17px;width:17px;border-radius:50%;border:1px solid var(--muted)}.profile[aria-pressed=true] .radio{border:5px solid var(--accent);background:var(--panel)}.impact{padding:0 var(--pad) 20px;display:flex;align-items:center;gap:10px 28px;color:var(--muted);font-size:var(--sm);flex-wrap:wrap}.impact strong{color:var(--ink);margin-left:6px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:start}.field-row{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:90px;padding:16px 0;border-top:1px solid var(--hair)}.field-row small{display:block;margin-top:3px}.field-row .field-input{position:relative;max-width:142px;flex:none;width:30%}.field-row input{width:100%;padding-right:42px;font:15px var(--num);height:40px}.field-row input:invalid,.field-row input[aria-invalid=true]{border-color:var(--danger)}.field-input span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:var(--sm);color:var(--muted);pointer-events:none}.settings-panel .list{padding-bottom:4px}.save-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:16px;z-index:2;padding:12px 18px;background:var(--panel);border-radius:var(--radius);border:1px solid var(--outline);box-shadow:var(--lift)}.save-bar[hidden]{display:none}.save-bar .actions{margin-left:auto}.settings-note{font-size:var(--sm);color:var(--muted)}.settings-note .icon{flex-shrink:0}.footnote{display:flex;align-items:center;gap:8px;font-size:var(--sm);color:var(--sub)}.err{color:var(--danger);font-size:var(--sm);margin-top:4px}
+body:has(dialog[open]){overflow:hidden}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:16px;width:min(480px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 44px);padding:24px;box-shadow:var(--lift);overscroll-behavior:contain}dialog[open]{animation:enter var(--speed) var(--ease)}dialog.wide{width:min(750px,calc(100% - 32px))}dialog::backdrop{background:rgb(15 28 38 / .4)}.modal-head{margin-bottom:16px}.modal-head h2{font-size:19px;overflow-wrap:anywhere}.modal-head .square{margin:-5px -5px -5px 0}.modal-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px}.info-row{padding:12px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}.info-row+.info-row{border-top:1px solid var(--hair)}.info-row span{color:var(--muted);flex:none}.info-row b{font-weight:500;overflow-wrap:anywhere;text-align:right}.choice{display:flex;align-items:center;justify-content:space-between;padding:12px;width:100%;border-radius:8px}.choice:hover{background:var(--quiet)}.choice[aria-pressed=true]{background:var(--tint);color:var(--accent)}.modal-form{display:grid;gap:14px}.modal-form label{display:grid;min-width:0;gap:6px;color:var(--sub)}.modal-form :is(select,input){width:100%;color:var(--ink)}.modal-form .modal-foot{margin-top:6px}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 20px;font-size:var(--sm);border-radius:10px;box-shadow:var(--lift);max-width:calc(100% - 32px);width:max-content;z-index:4}.toast button{font-weight:600;text-decoration:underline;margin-left:14px;min-height:26px}.only-small{display:none}@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@media(max-width:1180px){:root{--gutter:28px;--pad:19px;--gap:16px;--value:36px}.duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.key-grid{grid-template-columns:repeat(3,minmax(0,1fr)) 1.02fr}.gauge,.aux{padding-inline:20px}.spark{max-width:92px;height:39px}.aux b{font-size:16px}.aux .space{gap:6px}.gauge-body{gap:10px}.hint{font-size:var(--xs)}.net-row{gap:14px;grid-template-columns:20px minmax(130px,1.4fr) repeat(2,minmax(82px,.82fr)) minmax(100px,1.18fr) minmax(88px,.85fr) 16px}.network-summary{grid-template-columns:1fr .9fr .9fr 1.55fr}.meta{gap:9px}.bar{gap:40px}.bar nav{gap:22px}.top-tools{gap:12px}.row{column-gap:11px}.seg button{padding-inline:10px}.drive{grid-template-columns:minmax(68px,.75fr) minmax(100px,1.55fr) 1fr 59px}.measure{gap:9px}.proc{grid-template-columns:16px 1fr 41px 31%}.profile{padding:14px}.profile-list{gap:12px}}
+@media(max-width:980px){:root{--gutter:24px;--gap:14px;--pad:18px}.bar{gap:26px;height:64px}.bar nav{gap:16px}.wordmark{font-size:16px;gap:8px}.logo{width:30px}.bar a{font-size:14px;gap:6px;padding-inline:4px}.key-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:19px 0 0}.key-grid .aux{grid-column:1/-1;border-left:0;border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin-top:16px;gap:0}.aux .space{padding:14px 18px;gap:6px}.aux .line{font-size:var(--sm);gap:7px}.gauge{padding-inline:18px}.gauge .hint{font-size:var(--xs)}.reading .unit{font-size:17px;margin-left:3px}.gauge-body{gap:7px}.page-head{min-height:75px}.meta .boot,.meta .bootsep,.actions .updated{display:none}.duo{grid-template-columns:1fr}.proc{grid-template-columns:20px 1fr 70px 40%}.proc:not(.hd),.lower .row:not(.hd){min-height:43px}.lower{grid-template-columns:1fr}.card-head{min-height:63px}.plot{min-height:222px}.network-summary{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:17px}.network-summary .distribution{grid-column:1/-1;margin:16px var(--pad) 0;padding:14px 0 0;border-left:0;border-top:1px solid var(--hair);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 18px}.distribution .dist-label{font-size:var(--sm)}.distribution .band{margin:0}.distribution .key{grid-column:2}.net-row{gap:12px;grid-template-columns:16px minmax(116px,1.45fr) 82px 82px 1fr 84px 14px;font-size:var(--sm)}.net-row .identity,.net-row:not(.hd)>b{font-size:var(--base)}.net-row .measure{gap:5px}.net-head .actions{gap:8px}.net-row .measure b{width:41px}.form-grid{grid-template-columns:1fr}.field-row{min-height:75px}.impact{gap:8px 20px}.profile-list{gap:8px}.profile{gap:4px}.profile small{font-size:var(--xs)}.top-tools{gap:10px}.range-date{display:none}}
+@media(max-width:720px){:root{--pad:16px;--gutter:16px;--gap:14px;--radius:12px;--value:32px;--title:21px}.top .wrap{width:auto;margin:0 var(--gutter)}.bar{display:grid;height:auto;grid-template-columns:1fr auto;grid-template-rows:58px 42px;gap:0}.bar nav{grid-column:1/-1;grid-row:2;gap:0;justify-content:space-around}.bar a{flex:1;justify-content:center;gap:8px}.bar a[aria-current]::after{height:2px;inset:auto 16% -1px}.top-tools{gap:6px;font-size:var(--xs)}.top-tools .split{display:none}.health{gap:5px;font-size:var(--xs);padding-inline:3px}.wordmark{gap:7px;font-size:16px}.wordmark .logo{width:27px}.page-head{align-items:center;min-height:74px}.title-block{flex-direction:column;align-items:flex-start;gap:3px}.title-block>.split{display:none}.meta{font-size:var(--xs)}.actions{gap:8px}.btn,.select-control{min-height:38px;padding-inline:11px}.square{width:38px;height:38px}.refresh{font-size:0;gap:0;min-width:38px;min-height:38px;padding:0}.gauge{padding:0 var(--pad)}.key-grid{grid-template-columns:1fr 1fr;padding-top:16px}.gauge:nth-child(3){display:none}.gauge-label{font-size:var(--sm);gap:7px}.gauge-body{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:6px 0}.spark{min-width:0;width:100%;max-width:none;height:30px}.reading .unit{font-size:16px}.gauge .hint{gap:4px;font-size:var(--xs)}.hint .long{display:none}.key-grid .aux{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;padding:5px 0}.aux .mobile-temp{display:flex}.aux .space{padding:10px var(--pad);flex-wrap:wrap;gap:1px 5px;align-items:baseline}.aux .space:nth-child(even){border-left:1px solid var(--hair)}.aux .line{font-size:var(--xs);gap:4px;color:var(--muted)}.aux svg{display:none}.aux b{font-size:15px}.aux b small{font-size:var(--xs)}.aux .mobile-temp b,.aux .mobile-temp small{color:var(--warn)}.aux .flag{background:none;padding:0}.card-head,.lower .card-head{min-height:56px;padding-block:14px 10px}h2{font-size:16px}.card-head .small{font-size:var(--xs)}.seg button{padding:4px 11px;min-height:32px;font-size:var(--xs)}.plot{min-height:184px;margin:0 14px 14px}.proc{grid-template-columns:13px 1fr 40px 29%;gap:8px}.proc .identity{font-size:var(--sm);gap:7px}.pid,.rank{font-size:var(--xs)}.proc .measure{gap:8px}.measure b{width:42px;font-size:var(--sm)}.appmark{width:20px;height:20px}.drive{grid-template-columns:60px 1fr 77px;gap:8px}.drive>*:last-child{display:none}.drive .line,.disk .line{gap:6px;font-size:var(--sm)}.drive .line .icon{width:16px}.drive .measure{gap:6px}.lower .row{font-size:var(--sm)}.row.hd{font-size:var(--xs)}.disk b{font-size:var(--base)}.network-summary .reading,.network-summary .total .reading{font-size:23px;margin-top:4px}.network-summary .total .unit{font-size:var(--sm)}.network-summary .total{padding-inline:13px}.total .line{font-size:var(--xs);gap:3px;white-space:nowrap}.network-summary .distribution{display:block;margin-inline:var(--pad);padding-top:10px}.distribution .band{margin:10px 0}.distribution .key{gap:6px 12px}.distribution .dist-label{font-size:var(--sm)}.net-head{align-items:flex-start;flex-direction:column;gap:10px;padding:15px var(--pad) 12px}.net-head .actions,.net-head>.line{width:100%;justify-content:space-between}.net-head .actions{flex-wrap:wrap}.net-row.hd{display:none}.net-row{grid-template-columns:15px 1fr auto 14px;grid-template-rows:auto auto auto;gap:2px 8px;padding-block:13px}.net-row .rank{grid-row:1;grid-column:1}.net-row .identity{grid-row:1;grid-column:2;gap:8px}.net-row .net-breakdown{display:none}.net-row .net-sum{grid-row:1;grid-column:3}.net-row>svg{grid-row:1;grid-column:4}.net-row .measure{grid-row:3;grid-column:2/4;gap:10px}.net-row .measure b{font-size:var(--xs)}.net-row .mobile-flow{display:flex;gap:10px;grid-row:2;grid-column:2/4;color:var(--muted);font-size:var(--xs);margin-top:2px}.net-row .track{height:5px}.net-row.hd+.row{border-top:1px solid var(--hair)}.net-row .identity span{word-break:break-word}.net-bottom{gap:6px;flex-wrap:wrap;padding:7px var(--pad)}.net-when{font-size:var(--xs)}.net-page-head .actions{gap:6px}.net-page-head .select-control,.net-page-head .btn{padding-inline:9px;gap:5px}.net-page-head .refresh{display:none}.net-scope{font-size:var(--xs);padding-inline:8px;gap:4px}.profile-list{grid-template-columns:1fr;gap:8px;padding-bottom:14px}.profile{padding:12px 14px;grid-template-columns:1fr auto;align-items:center;gap:3px 6px}.profile .space{grid-column:1/-1;font-size:15px}.impact{gap:6px 16px;padding-bottom:16px}.impact span{font-size:var(--xs)}.subline{font-size:var(--sm);margin-bottom:12px}.field-row{padding-block:14px;gap:14px}.field-row .field-input{min-width:95px}.field-row input{font-size:16px;padding:7px 29px 7px 9px}.field-input span{right:8px}.field-row small{font-size:var(--xs)}.save-bar{padding:10px;bottom:10px;flex-wrap:wrap;gap:6px}.save-bar span{font-size:var(--xs)}.modal-form input,.modal-form select{font-size:16px;height:44px}dialog{padding:18px}.info-row{font-size:var(--sm)}.only-small{display:flex}.hist{height:190px}.detail-stats{gap:6px 14px;font-size:var(--sm)}.time-row{grid-template-columns:1.15fr 1fr 1fr;gap:4px;font-size:var(--xs)}}
+@media(max-width:540px){.card-head .plot-meta,.plot-head .split{display:none}.plot-head{gap:6px;flex-wrap:wrap}.plot-head .seg button{padding-inline:10px}.aux .space{flex-direction:column;gap:3px;padding-block:8px}.aux .line{gap:6px}.aux .space b{font-size:17px}.key-grid .aux{margin-top:12px}.network-summary .total{padding-inline:10px}.network-summary .total:first-child{padding-left:var(--pad)}.network-summary .total .line svg{width:14px}.network-summary .total .reading{font-size:22px}.network-summary .total .unit{font-size:var(--xs);margin-left:2px}.network-summary .key{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.net-page-head h1{font-size:20px}.net-page-head .select-control svg:first-child{display:none}.net-scope{max-width:120px}.profile{grid-template-columns:1fr auto}.net-end{display:none}.network-summary .total .line{font-size:var(--xs)}.mobile-flow{flex-wrap:wrap}}
+@media(max-width:380px){:root{--gutter:12px;--pad:13px;--value:29px}.top-tools{gap:3px}.top-tools .health{font-size:0;gap:0;width:20px}.top-tools .health .dot{width:8px;height:8px}.wordmark{font-size:15px}.seg button,.plot-head .seg button{padding-inline:7px}.proc{grid-template-columns:12px 1fr 38px 56px;gap:6px}.proc .track{display:none}.proc .measure{justify-content:flex-end}.network-summary .total .reading{font-size:19px}.network-summary .total{padding-inline:7px}.net-page-head .actions{gap:5px}.net-page-head .btn,.net-page-head .select-control{padding-inline:7px}.net-page-head h1{font-size:18px}.net-row .mobile-flow{gap:3px 8px}.net-row .identity{font-size:var(--sm);gap:5px}.hint b{font-size:var(--xs)}.profile{display:flex;flex-direction:column;align-items:stretch}.gauge .hint{white-space:normal;flex-wrap:wrap}.gauge-body{gap:4px}.gauge .hint .shorten{display:none}.drive{grid-template-columns:50px 1fr 74px}.drive .line svg{display:none}.plot-head .line{font-size:14px}.top-tools .square{margin-right:0}.net-head .actions{gap:4px}.net-scope{max-width:112px}.network-summary .total .line svg{display:none}}
+.disk-rows .row:first-child{border-top:1px solid var(--rule)}
+.row.hd button{min-height:26px}
+.plot text,.hist text,.plot .value-tag{font-size:var(--sm)}
+@media(min-width:981px){.drive{grid-template-columns:.65fr 1.7fr .78fr .68fr}}
+@media(max-width:720px){.disk-rows .row{gap:8px}.row.hd button{min-height:32px}.drive>*:nth-child(3){display:none}.drive>*:last-child{display:inline}.spark{max-width:100%}}
+@media(max-width:380px){:root{--gutter:16px}.wordmark .logo{width:23px}.top-tools{gap:2px}.top-tools .square{width:32px}.health{justify-content:center;min-width:24px}
+  .home-head{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding-block:12px}
+  .home-head .title-block{display:contents}.home-head .meta{grid-column:1/-1;grid-row:2;white-space:nowrap}
+  .home-head .actions{grid-column:2;grid-row:1}
+}
+</style>
+</head>
+<body>
+<header class="top" data-od-id="navigation"><div class="wrap bar">
+  <div class="line wordmark"><svg class="logo" width="33" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M2 9.2 15.3 2a3.7 3.7 0 0 1 3.4 0L32 9.2 17 17Z" fill="currentColor"/><path d="M2 13.2 17 21l15-7.8v4.6L17 25.6 2 17.8Z" fill="currentColor" opacity=".8"/><path d="M2 21.6 17 29l15-7.4v4.3L17 33 2 25.9Z" fill="currentColor" opacity=".53"/><path d="m11.7 9.8 3.8.1 1.6-3.3 1.8 5 1.5-2.9h2.4" stroke="var(--panel)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>服务器远程监控</div>
+  <nav aria-label="主导航"></nav>
+  <div class="top-tools line"><span class="demo">演示数据</span><i class="split"></i><button class="line health" data-act="status" aria-label="演示连接状态"><i class="dot"></i>已连接</button><button id="theme" class="square" data-act="theme" aria-label="切换主题" title="切换主题"></button></div>
+</div></header>
+<main id="main" class="wrap"></main>
+<dialog aria-labelledby="dialog-title"></dialog><div class="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $ = (selector) => document.querySelector(selector);
+const paths = {
+  home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  network:'<rect x="8.5" y="2.5" width="7" height="5.5" rx="1.3"/><rect x="2" y="16" width="7" height="5.5" rx="1.3"/><rect x="15" y="16" width="7" height="5.5" rx="1.3"/><path d="M12 8v4m-6.5 4v-4h13v4"/>',
+  settings:'<path d="M10 2h4l.7 2.7 2.1 1.2 2.7-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.7-.7-2.1 1.2L14 22h-4l-.7-2.7-2.1-1.2-2.7.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.7.7 2.1-1.2z"/><circle cx="12" cy="12" r="3.4"/>',
+  refresh:'<path d="M20 5v5h-5M4 19v-5h5M20 10a8.2 8.2 0 0 0-14.8-3M4 14a8.2 8.2 0 0 0 14.8 3"/>',
+  clock:'<circle cx="12" cy="12" r="9.2"/><path d="M12 6.8V12l3.2 2"/>',
+  cpu:'<rect x="5" y="5" width="14" height="14" rx="2.5"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/>',
+  memory:'<rect x="2" y="5" width="20" height="12" rx="2"/><path d="M2 14h20M6 17v2m4-2v2m4-2v2m4-2v2M7 9v2m5-2v2m5-2v2"/>',
+  temp:'<path d="M9 13.5V5a3 3 0 0 1 6 0v8.5a5 5 0 1 1-6 0Z"/><path d="M12 9v8m6-10h2m-2 4h1"/><circle cx="12" cy="17" r="1.2"/>',
+  drive:'<path d="M2.5 14 5.1 5.5a1.6 1.6 0 0 1 1.6-1.2h10.6a1.6 1.6 0 0 1 1.6 1.2l2.6 8.5"/><rect x="2" y="12.5" width="20" height="7.2" rx="2"/><path d="M6 16.2h.1m3.2 0h.1"/>',
+  wave:'<path d="M2 12h4l3-9 5 18 3-9h5"/>',bolt:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  moon:'<path d="M20.9 14.4A9.2 9.2 0 1 1 9.6 3.1a7.6 7.6 0 0 0 11.3 11.3Z"/>',
+  monitor:'<rect x="2" y="3.5" width="20" height="13.5" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',right:'<path d="m9 6 6 6-6 6"/>',chevron:'<path d="m6 9 6 6 6-6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',alarm:'<path d="M10.6 4 2.5 18a1.5 1.5 0 0 0 1.3 2.3h16.4a1.5 1.5 0 0 0 1.3-2.3L13.4 4a1.6 1.6 0 0 0-2.8 0Z"/><path d="M12 9v4m0 3h.01"/>',
+  up:'<path d="M12 20V4m-6 6 6-6 6 6"/>',down:'<path d="M12 4v16m-6-6 6 6 6-6"/>',both:'<path d="M7 20V4l-4 4m4-4 4 4m6-4v16l4-4m-4 4-4-4"/>',
+  filter:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3 10h18"/>',
+  leaf:'<path d="M20 3C17 5 7 4 4.5 10.5a6.7 6.7 0 0 0 9 9C21 17 20 7 20 3ZM3 21l11-11"/>',balance:'<path d="M4 19a10 10 0 1 1 16 0H4Zm8-4 5-6"/><circle cx="12" cy="15" r="1.3"/>',
+  sort:'<path d="M4 6h9m-9 6h6m-6 6h3M17 5v14l-3-3m3 3 3-3"/>'
+};
+function icon(name,size=18){return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;}
+function appIcon(k){
+  const art={
+    db:'<ellipse cx="12" cy="5.8" rx="8.8" ry="3.9" fill="#519cb4"/><path d="M3.2 7.9c3.5 4.2 14.1 4.2 17.6 0v4.4c0 5.6-17.6 5.6-17.6 0z" fill="#237d9b"/><path d="M3.2 14.5c3.5 4.3 14.1 4.3 17.6 0v3.6c0 5.7-17.6 5.7-17.6 0z" fill="#205e83"/>',
+    edge:'<path fill="#0fa6b1" d="M1 12.3a11 11 0 0 1 22-.5c0 3.5-3.8 5-8 3 6-6.7-6.5-11.4-14-2.5Z"/><path d="M18.5 14.7C17 5 4.5 5.4 1 12.3A11 11 0 0 0 19 20c-8 2.4-11.6-3.5-9.6-7.3 2.3-4.4 7.2-1.7 6.2 1.8z" fill="#2185d0"/><path d="M22 16.5a10 10 0 0 1-17.6-1.8 6.2 6.2 0 0 1 9.8-6.5c-6.8-1-6 10.5 7.8 8.3" fill="#2067ad"/>',
+    code:'<path fill="#258cc9" d="m18 1 5 2v18l-5 2L7.5 14.4l-4.6 3.5L1 16l4-4-4-4 1.9-1.9 4.6 3.5Zm-1 6L10.4 12l6.6 5Z"/><path fill="#1669ad" d="M17 1.9 7.5 9.6l2.9 2.4L17 7Z"/>',
+    shield:'<path fill="#2a88d3" d="M2.5 5 12 1l9.5 4v6c0 5.4-4.8 9.8-9.5 12C7.3 20.8 2.5 16.4 2.5 11Z"/><path fill="#1754a9" d="M12 1v11H2.5c.7 4.6 5 8.9 9.5 11V12h9.5V5Z"/>',
+    win:'<path fill="#398bd3" d="m2 4.8 8.4-1.2v7.6H2zm10-1.5L22 2v9.2H12zM2 12.8h8.4v7.6L2 19.2zm10 0h10V22l-10-1.3Z"/>',
+    shell:'<rect x="1" y="3" width="22" height="18" rx="3.5" fill="#445968"/><path fill="none" stroke="white" stroke-linecap="round" stroke-width="1.7" d="m5.5 8.5 4 3.5-4 3.5m6.5 0h5"/>',
+    cloud:'<path fill="#317ecd" d="M4 17A6 6 0 0 1 8 8a7 7 0 0 1 13 3l-6 6Z"/><path fill="#21a5dc" d="M1 15a5 5 0 0 1 7-5.5l5.5 2.5c5-4 9.5-1.1 9.5 3.2a4 4 0 0 1-4 4H5A4 4 0 0 1 1 15Z"/><path fill="#1461ba" d="M1.4 17.1 14 11.9 22 17q-1 2.2-3 2.2H5q-2.3 0-3.6-2.1"/>',
+    folder:'<path fill="#e8a839" d="M2 4h7l2 2h10v12H2Z"/><rect x="1" y="8" width="22" height="12" rx="2" fill="#f4c960"/>'
+  };
+  return `<svg class="appmark" viewBox="0 0 24 24" aria-hidden="true">${art[k]}</svg>`;
+}
+const routes={home:'首页',network:'网络',settings:'设置'};
+const media=matchMedia('(prefers-color-scheme: dark)');
+const params=new URLSearchParams(location.search);
+let theme=params.get('theme')==='dark'?'dark':'system';
+let tick=0, trend='cpu', noticeTimer, currentPage, plotResize;
+const demoDate=new Date(2026,11,12,15,10,0);
+const date=()=>new Date(demoDate.getTime()+tick*2000);
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const md=d=>`${pad(d.getMonth()+1)}/${pad(d.getDate())}`;
+const stamp=()=>`${hm(date())}:${pad(date().getSeconds())}`;
+const clockLabel=d=>`${d.getFullYear()}/${md(d)} ${hm(d)}`;
+const refreshButton=()=>`<button class="btn refresh" aria-label="刷新数据" title="刷新数据" data-act="refresh">${icon('refresh',16)}刷新</button>`;
+const meter=(v,tone='var(--signal)')=>`<span class="track" aria-hidden="true"><i style="--bar:${tone};--amount:${Math.min(100,Math.max(0,v))}%"></i></span>`;
+function segment(name,values,selected,label){return `<div class="seg" role="group" aria-label="${label}">${Object.entries(values).map(([k,text])=>`<button data-act="${name}" data-value="${k}" aria-pressed="${k===selected}">${text}</button>`).join('')}</div>`;}
+function selectBox(name,items,selected,label,mark='',cls=''){
+  return `<label class="select-control ${cls}">${mark?icon(mark,16):''}<span>${items[selected]}</span>${icon('chevron',14)}<select aria-label="${label}" data-change="${name}">${Object.entries(items).map(([k,text])=>`<option value="${k}" ${String(selected)===k?'selected':''}>${text}</option>`).join('')}</select></label>`;
+}
+function showToast(msg,extra=''){
+  const el=$('.toast'); clearTimeout(noticeTimer); el.innerHTML=msg+extra; el.hidden=false;
+  noticeTimer=setTimeout(()=>{el.hidden=true;},extra?5500:2300);
+}
+function showModal(title,body,wide=false){
+  $('.toast').hidden=true;
+  const dlg=$('dialog');dlg.className=wide?'wide':'';
+  dlg.innerHTML=`<div class="space modal-head"><h2 id="dialog-title" class="line">${title}</h2><button class="square" data-act="close" aria-label="关闭">${icon('close',20)}</button></div>${body}`;
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+function info(title,rows,note){showModal(title,rows.map(([l,v])=>`<div class="info-row"><span>${l}</span><b>${v}</b></div>`).join('')+`<p class="small" style="margin-top:12px">${note}</p>`);}
+function setTheme(){
+  const dark=theme==='dark'||theme==='system'&&media.matches;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('#theme').innerHTML=icon(dark?'moon':'sun',20);
+}
+function chooseTheme(){
+  const names={system:'跟随系统',light:'亮色',dark:'暗色'};
+  showModal('外观',Object.entries(names).map(([k,label])=>`<button class="choice" data-act="switch" data-value="${k}" aria-pressed="${k===theme}"><span class="line">${icon({system:'monitor',light:'sun',dark:'moon'}[k])}${label}</span>${k===theme?icon('check'):''}</button>`).join(''));
+}
+
+const metrics={cpu:{name:'CPU 占用',unit:'%',line:'var(--signal)'},memory:{name:'内存占用',unit:'%',line:'var(--memory)'},temp:{name:'CPU 温度',unit:'°C',line:'var(--hot)'}};
+const series={};
+function generateSamples(){
+  let seed=167;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647)-.5;
+  const pulse=(i,at,w)=>Math.exp(-1*((i-at)/w)**2);
+  const data={cpu:[],memory:[],temp:[]};let jitter=0,drift=0;
+  for(let i=0;i<=270;i++){
+    jitter=jitter*.73+rand()*11;drift=drift*.91+rand()*.75;
+    const base=24+3.5*Math.sin(i/7.6)+3*Math.sin(i/13)+3.5*Math.cos(i/20)+jitter+rand()*8;
+    const cpu=base+22*pulse(i,36,2.6)+18*pulse(i,55,8)+44*pulse(i,109,6)+12*pulse(i,123,2.7)+8*pulse(i,144,11)+37*pulse(i,184,3.5)+13*pulse(i,193,5)+18*pulse(i,228,11)+12*pulse(i,249,3);
+    data.cpu.push(i===109?79:Math.max(9,Math.min(73,cpu)));
+    data.memory.push(37+6.8*i/270+drift+2*pulse(i,194,15)+2.6*pulse(i,241,7));
+    data.temp.push(51+11*i/270+data.cpu[i]*.22+rand()*2.2);
+  }
+  const last=[[28.4,44.3,68.2],[32.1,44.7,69.3],[26.7,44.5,67.8],[30.6,44.1,66.5]][tick%4];
+  Object.keys(data).forEach((key,k)=>{data[key][270]=last[k];series[key]=data[key];});
+}
+function spark(key){
+  const data=series[key].slice(-67).filter((_,i)=>i%2===0),low=Math.min(...data),high=Math.max(...data),tone=metrics[key].line;
+  const points=data.map((n,i)=>[i/(data.length-1)*116+1,35-30*(n-low)/Math.max(1,high-low)]);
+  const line=points.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 120 42" preserveAspectRatio="none" aria-hidden="true"><polygon points="1,42 ${line} 117,42" fill="${tone}" fill-opacity=".085"/><polyline points="${line}" fill="none" stroke="${tone}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function drawPlot(){
+  const el=$('.plot');if(!el)return;
+  const w=el.clientWidth,h=el.clientHeight,values=series[trend],{name,unit,line}=metrics[trend];if(!w||!h)return;
+  const left=unit==='%'?39:47,r=w-8,top=24,bottom=h-29;
+  const x=i=>left+i/270*(r-left),y=v=>bottom-(bottom-top)*v/100;
+  const points=values.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const peak=Math.max(...values),p=values.indexOf(peak),px=x(p),py=y(peak),tx=Math.max(left+48,Math.min(px,r-48));
+  const label=i=>hm(new Date(date()-3600000+(i/270)*3600000));
+  const axis=[0,25,50,75,100].map(v=>`<line x1="${left}" x2="${r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" ${v?'stroke-dasharray="3 4"':''}/><text x="${left-9}" y="${y(v)+4}" text-anchor="end">${v}${unit}</text>`).join('');
+  const n=w<430?3:6;
+  const ticks=Array.from({length:n+1},(_,i)=>`<text x="${x(i/n*270)}" y="${h-4}" text-anchor="${!i?'start':i===n?'end':'middle'}">${label(i/n*270)}</text>`).join('');
+  const mean=values.reduce((s,v)=>s+v,0)/values.length;
+  el.setAttribute('aria-label',`近一小时${name}，平均 ${mean.toFixed(1)}${unit}，峰值 ${peak.toFixed(1)}${unit}，当前 ${values[270].toFixed(1)}${unit}。左右键查看样本。`);
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${axis}${ticks}<polygon points="${left},${bottom} ${points} ${r},${bottom}" fill="${line}" opacity=".075"/><polyline points="${points}" fill="none" stroke="${line}" stroke-width="1.95" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${r}" cy="${y(values[270])}" r="5.7" fill="${line}" opacity=".17"/><circle cx="${r}" cy="${y(values[270])}" r="3.6" stroke="var(--panel)" stroke-width="1.4" fill="${line}"/><g class="peak"><path d="M${tx} ${py-12}L${px} ${py}" stroke="${line}" stroke-width="1"/><circle cx="${px}" cy="${py}" r="3.3" stroke-width="1.3" stroke="var(--panel)" fill="${line}"/><text class="value-tag" x="${tx}" y="${py-17}" text-anchor="middle">峰值 ${peak.toFixed(1)}${unit}</text></g><g class="probe" visibility="hidden"><line y1="${top}" y2="${bottom}" stroke="var(--muted)" stroke-dasharray="3 3"/><circle r="4.5" stroke="var(--panel)" stroke-width="2" fill="${line}"/></g></svg><div class="tooltip" hidden></div>`;
+  let index=270;const probe=el.querySelector('.probe'),tip=el.querySelector('.tooltip'),peakLabel=el.querySelector('.peak');
+  function point(i){index=Math.max(0,Math.min(270,i));const v=values[index];probe.setAttribute('transform',`translate(${x(index)} 0)`);probe.lastElementChild.setAttribute('cy',y(v));probe.setAttribute('visibility','visible');peakLabel.setAttribute('visibility','hidden');tip.hidden=false;tip.innerHTML=`${label(index)}<b>${v.toFixed(1)}${unit}</b>`;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(index)-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,y(v)-52)+'px';}
+  const move=e=>point(Math.round((e.clientX-el.getBoundingClientRect().left-left)/(r-left)*270));
+  const leave=()=>{probe.setAttribute('visibility','hidden');tip.hidden=true;peakLabel.setAttribute('visibility','visible');};
+  el.onpointermove=move;el.onpointerdown=move;el.onpointerleave=leave;el.onblur=leave;el.onkeydown=e=>{if(e.key==='Escape')leave();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();point(index+(e.key==='ArrowRight'?1:-1));}};
+}
+const disks=[['KINGSTON SKC3000S512G',48],['Samsung SSD 980 PRO 1TB',43],['WDC WD40EZAZ-00SF3B0',36]];
+let sortDesc=true;
+function diskRows(){return [...disks].sort((a,b)=>sortDesc?b[1]-a[1]:a[1]-b[1]).map(([name,temp])=>`<div class="row disk"><span class="line">${icon('drive',17)}${name}</span><b class="num end">${temp.toFixed(1)} °C</b></div>`).join('');}
+function dashboard(){
+  generateSamples();
+  const current=k=>series[k][270].toFixed(1);
+  const kpis=[['cpu','CPU 占用',current('cpu'),'%',`<span>近 1 小时峰值</span><b>79.0%</b>`],['memory','内存已用',(current('memory')*.32).toFixed(1),'GB',`<span>共 32 GB</span>·<b>${current('memory')}%</b>`],['temp','CPU 温度',current('temp'),'°C','<span>注意通风与散热</span>']];
+  const processes=[['db','sqlservr','7476',11.7],['edge','msedge','12128',5.3],['shell','dotnet','23156',3.8],['shield','MsMpEng','5180',1.4],['win','System','4',.6]];
+  const drives=[['C:','295.3 GB','476.9 GB','181.6 GB',61.9],['D:','873.3 GB','953.8 GB','80.5 GB',91.6],['E:','1.27 TB','3.64 TB','2.37 TB',34.8]];
+  return `<div class="page-head home-head"><div class="title-block"><h1>系统概览</h1><i class="split"></i><div class="meta"><span class="line">${icon('clock',15)}已运行 <b>10 天 8 小时 28 分</b></span><i class="split bootsep"></i><span class="boot">开机于 12/02 06:42</span></div></div><div class="actions"><small class="updated">${stamp()} 更新</small><button class="btn" data-act="hardware">${icon('cpu',16)}硬件信息</button>${refreshButton()}</div></div>
+  <div class="stack"><section class="sheet key-grid" aria-label="核心指标" data-od-id="core-metrics">${kpis.map(([k,l,v,u,hint])=>`<div class="gauge"><div class="line gauge-label">${icon(k,18)}${l}${k==='temp'?`<span class="flag">${icon('alarm',13)}偏高</span>`:''}</div><div class="gauge-body"><strong class="reading ${k==='temp'?'warning':''}">${v}<span class="unit ${u==='%'?'pct':''}">${u}</span></strong>${spark(k)}</div><div class="hint">${hint}</div></div>`).join('')}
+    <div class="aux"><div class="space mobile-temp"><span class="line">CPU 温度<span class="flag">偏高</span></span><b>${current('temp')} <small>°C</small></b></div>${[['wave','CPU 频率','4.83','GHz'],['bolt','CPU 功耗','56.8','W'],['drive','磁盘最高温','48.0','°C']].map(([ic,l,v,u])=>`<div class="space"><span class="line">${icon(ic,17)}${l}</span><b>${v} <small>${u}</small></b></div>`).join('')}</div></section>
+    <div class="duo"><section class="sheet plot-sheet" data-od-id="trends"><div class="space card-head plot-head"><div class="line"><h2>运行趋势</h2><i class="split"></i><span class="small plot-meta">近 1 小时</span></div>${segment('trend',{cpu:'CPU 占用',memory:'内存',temp:'CPU 温度'},trend,'趋势指标')}</div><div tabindex="0" role="img" class="plot"></div></section>
+    <section class="sheet" data-od-id="cpu-ranking"><div class="space card-head"><h2>CPU 进程排行</h2><span class="small">条长相对首位</span></div><div class="list"><div class="row hd proc"><span aria-label="排名">#</span><span>进程名称</span><span class="end">PID</span><span class="line end">CPU 占用 ${icon('down',13)}</span></div>${processes.map(([ic,name,pid,v],i)=>`<div class="row proc"><span class="rank">${i+1}</span><span class="line identity">${appIcon(ic)}<span>${name}</span></span><span class="pid end">${pid}</span><span class="measure">${meter(v/processes[0][3]*100)}<b class="num">${v.toFixed(1)}%</b></span></div>`).join('')}</div></section></div>
+    <div class="duo lower"><section class="sheet" data-od-id="storage"><div class="space card-head"><h2>磁盘空间</h2><span class="small">3 个卷</span></div><div class="list"><div class="row hd drive"><span>磁盘卷</span><span>使用率</span><span class="end">已用空间</span><span class="end">剩余空间</span></div>${drives.map(([d,used,total,free,v])=>`<div class="row drive" title="总容量 ${total}"><span class="line">${icon('drive',18)}<b>${d}</b></span><span class="measure ${v>90?'warning':''}">${meter(v,v>90?'var(--hot)':'var(--secondary)')}<b class="num">${v}%</b></span><span class="num end">${used}</span><span class="num end">${free}</span></div>`).join('')}</div></section>
+    <section class="sheet" data-od-id="disk-sensors"><div class="space card-head"><h2>磁盘温度</h2><span class="small">3 块物理磁盘</span></div><div class="list"><div class="row hd disk"><span>磁盘型号</span><button class="line end" data-act="sort" aria-label="按磁盘温度排序">当前温度 ${icon(sortDesc?'down':'up',13)}</button></div><div class="disk-rows" style="display:contents">${diskRows()}</div></div></section></div>
+  </div>`;
+}
+
+const programs=[
+  ['edge','Microsoft Edge','msedge.exe',.92,8.8,.98,.02,0],['cloud','OneDrive','OneDrive.exe',4.8,1.3,.96,.04,0],['win','服务主机','svchost.exe',.41,2.16,.65,.29,.06],['db','SQL Server','sqlservr.exe',1.6,.68,.05,.85,.1],['code','Visual Studio Code','Code.exe',.22,1.9,.9,.05,.05],['shell','Microsoft .NET Host','dotnet.exe',.66,.63,.25,.67,.08],['folder','Windows 资源管理器','explorer.exe',.44,.26,.25,.7,.05],['shield','Windows 安全中心','MsMpEng.exe',.09,.12,1,0,0]
+];
+const scopes={all:'全部网络',wan:'WAN',lan:'LAN',loop:'Loopback'},directions={total:'总流量',u:'上传',d:'下载'};
+const presets={1:'最近 1 小时',6:'最近 6 小时',12:'最近 12 小时',24:'最近 24 小时',72:'最近 3 天',168:'最近 1 周',720:'最近 30 天',custom:'自定义时间'};
+const filters={period:'24',scope:'all',direction:'total',count:10,from:null,to:null};
+const excluded=new Set();
+const flow=t=>t===0?['0','B']:t<1?[(t*1024).toFixed(1),'MB']:[t.toFixed(2),'GB'];
+const bytes=t=>flow(t).join(' ');
+function activeRange(){const end=filters.period==='custom'?filters.to:date();const start=filters.period==='custom'?filters.from:new Date(end-Number(filters.period)*3600000);return {start,end,hours:(end-start)/3600000};}
+function traffic(){
+  const {hours}=activeRange();const key=filters.direction;
+  return programs.map(([symbol,name,exe,up,down,wan,lan,loop],id)=>{
+    const factor=Math.pow(hours/24,.95)*(1+Math.min(12,tick)*.0004);
+    const weights={all:1,wan,lan,loop,other:Math.max(0,1-wan-lan-loop)};
+    const u=up*factor*weights[filters.scope],d=down*factor*weights[filters.scope];
+    const allAmount=({u:up,d:down,total:up+down})[key]*factor;
+    return {id,symbol,name,exe,u,d,weight:weights,allAmount,amount:({u,d,total:u+d})[key]};
+  });
+}
+const timeWindow=()=>{const {start,end}=activeRange();return `${md(start)} ${hm(start)} – ${md(end)} ${hm(end)}`;};
+function network(){
+  const all=traffic(),sum=k=>all.reduce((s,d)=>s+d[k],0),u=sum('u'),d=sum('d');
+  const order=all.filter(d=>!excluded.has(d.id)&&d.amount>0).sort((a,b)=>b.amount-a.amount).slice(0,filters.count);
+  const keys=[['wan','WAN','var(--signal)'],['lan','LAN','var(--secondary)'],['loop','Loopback','var(--other)'],['other','其他','var(--rest)']].map(([k,l,c])=>({l,c,v:all.reduce((sum,r)=>sum+r.allAmount*r.weight[k],0)}));
+  const total=sum('allAmount');const amount=sum('amount');const label=directions[filters.direction];
+  return `<div class="page-head net-page-head"><div class="title-block"><h1>网络流量</h1><i class="split"></i><span class="meta range-date">${icon('calendar',15)}${timeWindow()}</span></div><div class="actions">${selectBox('period',presets,filters.period,'时间范围','clock')}<button class="btn" data-act="filters">${icon('filter',16)}筛选</button>${refreshButton()}</div></div>
+  <div class="stack"><section class="sheet network-summary" data-od-id="traffic-overview" aria-label="流量概览">${[['both',filters.scope==='all'?'累计流量':scopes[filters.scope]+' 总量',u+d,''],['up','上传',u,'up'],['down','下载',d,'down']].map(([shape,l,v,tone])=>`<div class="total"><div class="line"><span class="${tone}">${icon(shape,17)}</span>${l}</div><div class="reading">${flow(v)[0]}<span class="unit">${flow(v)[1]}</span></div></div>`).join('')}
+   <div class="distribution"><div role="heading" aria-level="2" class="dist-label">全网${filters.direction==='total'?'流量':label}分布</div><div class="band" aria-hidden="true">${keys.filter(k=>k.v>1e-6).map(k=>`<i style="--part:${k.v};--fill:${k.c}"></i>`).join('')}</div><div class="key">${keys.map(k=>`<span title="${bytes(k.v)}"><i style="--fill:${k.c}"></i>${k.l} ${(k.v/total*100).toFixed(1)}%</span>`).join('')}</div></div>
+  </section><section class="sheet network-list" data-od-id="app-ranking"><div class="space card-head net-head"><div class="line"><h2>应用流量排行</h2><span class="small">${order.length} 个应用</span></div><div class="actions">${selectBox('scope',scopes,filters.scope,'网络范围','','net-scope')}${segment('direction',directions,filters.direction,'排行依据')}</div></div>
+  <div class="list"><div class="row hd net-row"><span>#</span><span>应用名称</span><span class="end">上传</span><span class="end">下载</span><span>${label}占比</span><span class="line end">${label}${icon('down',13)}</span><span></span></div>${order.map((item,i)=>{
+    const pct=item.amount/amount*100;
+    return `<button class="row net-row" data-act="detail" data-value="${item.id}" aria-label="查看 ${item.name} 流量明细"><span class="rank">${i+1}</span><span class="identity line">${appIcon(item.symbol)}<span>${item.name}</span></span><span class="net-breakdown end">${bytes(item.u)}</span><span class="net-breakdown end">${bytes(item.d)}</span><span class="mobile-flow"><span>上传 ${bytes(item.u)}</span><span>下载 ${bytes(item.d)}</span></span><span class="measure">${meter(pct)}<b>${pct.toFixed(1)}%</b></span><b class="net-sum">${bytes(item.amount)}</b>${icon('right',16)}</button>`;
+  }).join('')||'<div class="zero">当前范围没有可显示的应用<button class="btn" data-act="reset-net">重置筛选与忽略</button></div>'}</div>
+  <div class="net-bottom space"><div class="net-when">${scopes[filters.scope]} · 按${label}降序<span class="net-end">　${timeWindow()}</span></div><button class="text-link" data-act="ignored">已忽略 ${excluded.size}${icon('right',15)}</button></div></section></div>`;
+}
+const localDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${hm(d)}`;
+function filterModal(){
+  const {start,end}=activeRange();
+  showModal('筛选条件',`<form class="modal-form" id="filters"><label>开始时间<input type="datetime-local" name="from" value="${localDate(start)}" required></label><label>结束时间<input type="datetime-local" name="to" value="${localDate(end)}" required></label><label>排行数量<input type="number" min="1" max="100" name="limit" value="${filters.count}" required></label><p class="small">累计流量跟随网络范围；全网分布跟随排行方向。忽略应用只影响排行榜。</p><p hidden class="err" role="alert"></p><div class="modal-foot"><button type="button" class="btn" data-act="close">取消</button><button class="btn primary" type="submit">应用筛选</button></div></form>`);
+  const form=$('#filters'),err=form.querySelector('.err');
+  form.oninput=()=>{if(form.elements.to.valueAsNumber>form.elements.from.valueAsNumber)err.hidden=true;};
+  form.onsubmit=e=>{
+    e.preventDefault();const data=new FormData(e.target),a=new Date(data.get('from')),b=new Date(data.get('to'));
+    if(b<=a){err.hidden=false;err.textContent='结束时间须晚于开始时间。';return;}
+    if(localDate(a)!==localDate(start)||localDate(b)!==localDate(end))Object.assign(filters,{period:'custom',from:a,to:b});
+    filters.count=Number(data.get('limit'));$('dialog').close();render();
+  };
+}
+function detail(id){
+  const item=traffic()[id],{start,end,hours}=activeRange(),n=24;
+  const weights=[8,6,3,4,10,13,7,12,18,33,17,20,49,75,29,24,12,20,30,28,43,18,14,9];
+  const total=weights.reduce((s,v)=>s+v,0),when=(i)=>new Date(+start+(end-start)*i/n);
+  const caption=i=>hours>=72?md(when(i)):hm(when(i));
+  showModal(`${appIcon(item.symbol)}${item.name}`,`<p class="path">C:\\Program Files\\${item.name}\\Application\\${item.exe}</p><div class="detail-stats">${[['上传',item.u],['下载',item.d],['总量',item.u+item.d]].map(([k,v])=>`<span>${k}<b class="num">${bytes(v)}</b></span>`).join('')}</div><div class="small">${scopes[filters.scope]} · ${directions[filters.direction]}　${timeWindow()}</div><div class="hist" role="img" aria-label="24 个时段的${directions[filters.direction]}柱状图"></div><details class="details"><summary>查看分段明细</summary><div class="row hd time-row"><span>起始时间</span><span class="end">上传</span><span class="end">下载</span></div>${weights.map((v,i)=>`<div class="row time-row"><span>${md(when(i))} ${hm(when(i))}</span><span class="end">${bytes(item.u*v/total)}</span><span class="end">${bytes(item.d*v/total)}</span></div>`).join('')}</details><div class="modal-foot"><button class="btn" data-act="ignore" data-value="${id}">从排行中忽略</button><button class="btn primary" data-act="close">完成</button></div>`,true);
+  const plot=$('.hist');const draw=()=>{
+    const w=plot.clientWidth,h=plot.clientHeight,step=w/n,max=Math.max(...weights),bottom=h-28;
+    plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}">${[0,.5,1].map(i=>`<line x1="0" x2="${w}" y1="${bottom*i+1}" y2="${bottom*i+1}" stroke="var(--rule)"/>`).join('')}${weights.map((v,i)=>{const height=(bottom-15)*v/max;return `<rect data-pos="${i}" x="${step*(i+.16)}" y="${bottom-height}" width="${step*.68}" height="${height}" rx="2" fill="var(--signal)"/>`;}).join('')}${[0,6,12,18,24].map(i=>`<text x="${i*step}" y="${h-5}" text-anchor="${i===0?'start':i===24?'end':'middle'}">${caption(i)}</text>`).join('')}</svg><div class="tooltip" hidden></div>`;
+    const tip=plot.querySelector('.tooltip');plot.onpointermove=e=>{const i=Math.max(0,Math.min(23,Math.floor((e.clientX-plot.getBoundingClientRect().left)/step)));tip.innerHTML=`${md(when(i))} ${hm(when(i))}<b>${bytes(item.amount*weights[i]/total)}</b>`;tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,i*step-40))+'px';tip.style.top='2px';};plot.onpointerleave=()=>{tip.hidden=true;};
+  };
+  draw();const ro=new ResizeObserver(draw);ro.observe(plot);$('dialog').addEventListener('close',()=>ro.disconnect(),{once:true});
+}
+function ignored(){showModal('已忽略的应用',excluded.size?[...excluded].map(i=>`<div class="info-row"><span class="line">${appIcon(programs[i][0])}${programs[i][1]}</span><button class="btn" data-act="restore" data-value="${i}">恢复</button></div>`).join(''):'<p class="small">没有已忽略的应用。可在应用流量明细中选择忽略。</p>');}
+
+let saved={hardware:2000,network:2000,aggregate:10,port:5188,retention:30,limit:10},draft={...saved};
+const profiles=[['leaf','节能','适合长时间后台运行',5000],['balance','均衡','兼顾刷新速度和资源占用',2000],['wave','实时','适合短时间排查异常',1000]];
+const fields=[['hardware','硬件采样间隔','每次读取硬件指标的间隔。',500,60000,'ms'],['network','网络处理间隔','网络事件持续采集，按此间隔处理。',500,60000,'ms'],['aggregate','默认统计粒度','网络流量历史记录的汇总时长。',1,3600,'秒'],['port','HTTP 端口','修改端口后需重启服务。',1,65535,''],['retention','历史保留时间','自动清理超出期限的历史记录。',1,3650,'天'],['limit','默认排行数量','网络页面打开时显示的应用数量。',1,100,'项']];
+function impact(){
+  const rate=(n,d)=>d>=500&&d<=60000?Math.round(n/d).toLocaleString('zh-CN'):'—';
+  return `<span>每分钟采样<strong>${rate(60000,draft.hardware)} 次</strong></span><span>每天预计<strong>${rate(86400000,draft.hardware)} 条记录</strong></span><span>每分钟网络处理<strong>${rate(60000,draft.network)} 次</strong></span>`;
+}
+function settings(){
+  return `<div class="page-head"><h1>监控设置</h1><div class="actions"><span id="save-status" class="small"></span><button data-act="reread" class="btn">${icon('refresh',16)}重新读取</button></div></div><form id="config" class="stack">
+  <section class="sheet" data-od-id="presets"><div class="space card-head"><h2>运行策略</h2><span class="small" id="current-profile"></span></div><p class="subline small">仅调整硬件采样和网络处理间隔。</p><div class="profile-list">${profiles.map(([ic,name,note,ms])=>`<button type="button" class="profile" data-act="profile" data-value="${ms}"><span class="space"><b class="line">${icon(ic,21)}${name}</b><i class="radio"></i></span><span>${note}</span><small>每 ${ms/1000} 秒一次</small></button>`).join('')}</div><div class="impact">${impact()}</div></section>
+  <div class="form-grid">${['采样与统计','访问与历史'].map((name,i)=>`<section class="sheet settings-panel" data-od-id="fields-${i}"><div class="card-head space"><h2>${name}</h2></div><div class="list">${fields.slice(i*3,i*3+3).map(([k,l,desc,min,max,unit])=>`<label class="field-row"><span><b>${l}</b><small>${desc}</small><span class="err" hidden>请输入 ${min} 至 ${max} 之间的整数</span></span><span class="field-input"><input aria-label="${l}" name="${k}" value="${draft[k]}" type="number" min="${min}" max="${max}" step="1" required><span>${unit}</span></span></label>`).join('')}</div></section>`).join('')}</div>
+  <p class="footnote settings-note">${icon('info',16)}演示设置只在当前页面生效，不会修改真实服务器。</p>
+  <div class="save-bar" hidden><span class="small" id="dirty-hint"></span><div class="actions"><button type="button" class="btn" data-act="discard">放弃修改</button><button type="submit" class="btn primary" id="save">保存修改</button></div></div></form>`;
+}
+function syncForm(){
+  const form=$('#config');if(!form)return;
+  let errors=0,changes=0;
+  for(const [k] of fields){const input=form.elements[k];const invalid=!input.validity.valid;input.setAttribute('aria-invalid',String(invalid));input.closest('label').querySelector('.err').hidden=!invalid;draft[k]=input.value===''?'':Number(input.value);if(draft[k]!==saved[k])changes++;if(invalid)errors++;}
+  const current=profiles.find(p=>p[3]===draft.hardware&&p[3]===draft.network);
+  for(const item of document.querySelectorAll('.profile'))item.setAttribute('aria-pressed',String(+item.dataset.value===current?.[3]));
+  $('#current-profile').textContent='当前：'+(current?current[1]:'自定义');$('.impact').innerHTML=impact();
+  $('#save-status').textContent=changes?'尚未保存':'已同步';$('.save-bar').hidden=!changes;$('#save').disabled=!!errors;
+  $('#dirty-hint').textContent=errors?'请检查输入范围':`${changes} 项待保存${saved.port!==draft.port?' · 端口修改需重启':''}`;
+}
+
+function render(){
+  plotResize?.disconnect();
+  currentPage=Object.hasOwn(routes,location.hash.slice(1))?location.hash.slice(1):'home';
+  document.title=routes[currentPage]+' · 服务器远程监控 · 演示';
+  document.querySelectorAll('nav a').forEach(el=>{if(el.hash==='#'+currentPage)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
+  $('#main').innerHTML=({home:dashboard,network,settings})[currentPage]();
+  if(currentPage==='home'){drawPlot();plotResize=new ResizeObserver(drawPlot);plotResize.observe($('.plot'));}
+  if(currentPage==='settings'){
+    syncForm();$('#config').oninput=syncForm;
+    $('#config').onsubmit=e=>{e.preventDefault();const restart=saved.port!==draft.port;saved={...draft};filters.count=saved.limit;syncForm();showToast(restart?'演示配置已保存 · 实际端口变更需重启服务':'已保存本次演示配置');};
+  }
+}
+$('nav').innerHTML=Object.entries(routes).map(([id,l])=>`<a class="line" href="#${id}">${icon(id,18)}${l}</a>`).join('');
+const actions={
+  theme:chooseTheme,switch:v=>{theme=v;setTheme();$('dialog').close();},
+  status:()=>info('实时通道',[['演示状态','已连接'],['最近更新',clockLabel(date())],['硬件采样间隔',`${saved.hardware} ms`],['开机时间','2026/12/02 06:42']],'当前展示离线样例，刷新可切换到下一帧采样。'),
+  close:()=>$('dialog').close(),
+  refresh:()=>{tick++;render();showToast('已更新演示样本 · '+stamp());},
+  hardware:()=>info('硬件信息',[['处理器','AMD Ryzen 7 7700X'],['规格','8 核心 · 16 线程'],['物理内存','32 GB'],['磁盘 C:','476.9 GB'],['磁盘 D:','953.8 GB'],['磁盘 E:','3.64 TB'],['开机时间','2026/12/02 06:42']],'样例配置 · CPU 温度偏高，建议检查通风和散热。'),
+  trend:v=>{trend=v;document.querySelectorAll('[data-act="trend"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===v)));drawPlot();},
+  sort:()=>{sortDesc=!sortDesc;$('.disk-rows').innerHTML=diskRows();$('[data-act="sort"]').innerHTML='当前温度 '+icon(sortDesc?'down':'up',13);},
+  direction:v=>{filters.direction=v;render();$(`[data-act="direction"][data-value="${v}"]`).focus({preventScroll:true});},
+  filters:filterModal,detail:v=>detail(+v),ignored,
+  ignore:v=>{excluded.add(+v);$('dialog').close();render();showToast('已忽略 '+programs[+v][1],`<button data-act="undo" data-value="${v}">撤销</button>`);},
+  undo:v=>{excluded.delete(+v);render();$('.toast').hidden=true;},
+  restore:v=>{excluded.delete(+v);render();ignored();},
+  'reset-net':()=>{excluded.clear();filters.scope='all';filters.direction='total';render();},
+  profile:v=>{const form=$('#config');form.elements.hardware.value=v;form.elements.network.value=v;syncForm();},
+  discard:()=>{draft={...saved};render();showToast('已放弃未保存的修改');},
+  reread:()=>{if(!$('.save-bar').hidden){showModal('重新读取设置？','<p>这会放弃尚未保存的修改。</p><div class="modal-foot"><button class="btn" data-act="close">取消</button><button class="btn primary" data-act="reload-settings">重新读取</button></div>');}else showToast('已读取演示配置');},
+  'reload-settings':()=>{$('dialog').close();actions.discard();}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)actions[b.dataset.act]?.(b.dataset.value);});
+document.addEventListener('change',e=>{const k=e.target.dataset.change;if(!k)return;if(k==='period'&&e.target.value==='custom'){e.target.value=filters.period;filterModal();return;}filters[k]=e.target.value;render();});
+$('dialog').addEventListener('click',e=>{if(e.target!==$('dialog'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();});
+window.addEventListener('hashchange',()=>{$('dialog').close();$('.toast').hidden=true;render();window.scrollTo(0,0);});
+media.addEventListener('change',setTheme);setTheme();render();
+
+</script>
+</body>
+</html>

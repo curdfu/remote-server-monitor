@@ -12,12 +12,13 @@ export function getTrendWindow(
   durationMs = 60 * 60 * 1000,
   requestedEndMs?: number
 ) {
+  if (requestedEndMs != null && Number.isFinite(requestedEndMs)) {
+    return { startMs: requestedEndMs - durationMs, endMs: requestedEndMs };
+  }
   const timestamps = points
     .map((point) => Date.parse(point.time))
     .filter((value) => Number.isFinite(value));
-  const endMs = Number.isFinite(requestedEndMs)
-    ? requestedEndMs as number
-    : timestamps.length ? Math.max(...timestamps) : Date.now();
+  const endMs = timestamps.length ? Math.max(...timestamps) : Date.now();
   return { startMs: endMs - durationMs, endMs };
 }
 
@@ -54,7 +55,7 @@ export function splitTrendSegments(points: TrendGeometryPoint[], gapMs = 15_000)
 }
 
 export function getTrendDomain(kind: 'percent' | 'temperature', points: TrendGeometryPoint[]) {
-  if (kind === 'percent') return { min: 0, max: 100, ticks: [100, 50, 0] };
+  if (kind === 'percent') return { min: 0, max: 100, ticks: [100, 75, 50, 25, 0] };
 
   const values = points
     .map((point) => point.value)
@@ -63,8 +64,8 @@ export function getTrendDomain(kind: 'percent' | 'temperature', points: TrendGeo
   const maximum = values.length ? Math.max(...values) : 100;
   const min = Math.min(0, Math.floor(minimum / 20) * 20);
   const max = Math.max(100, Math.ceil(maximum / 20) * 20);
-  const middle = min + (max - min) / 2;
-  return { min, max, ticks: [max, middle, min] };
+  const ticks = Array.from({ length: 5 }, (_, i) => max - i * (max - min) / 4);
+  return { min, max, ticks };
 }
 
 export function projectTrendPoint(
@@ -78,8 +79,46 @@ export function projectTrendPoint(
   const yRatio = (point.value - domain.min) / Math.max(1, domain.max - domain.min);
   return {
     x: Math.max(0, Math.min(width, xRatio * width)),
-    y: Math.max(8, Math.min(height - 8, height - 12 - yRatio * (height - 24)))
+    y: Math.max(0, Math.min(height, height * (1 - yRatio)))
   };
+}
+
+// Each area closes at its own endpoints, never across a gap or to the chart edge.
+export function buildTrendPaths(
+  segments: TrendSegment[],
+  window: { startMs: number; endMs: number },
+  domain: { min: number; max: number },
+  width: number,
+  height: number,
+  bucketCount: number,
+  baseline = height
+) {
+  return downsampleTrendSegments(segments, bucketCount).filter(({ points }) => points.length).map(({ points }) => {
+    const projected = points.map((point) => projectTrendPoint(point, window, domain, width, height));
+    const first = projected[0];
+    const last = projected[projected.length - 1];
+    const line = projected.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+    return {
+      timestamp: points[0].timestamp,
+      single: projected.length === 1 ? first : null,
+      line,
+      area: `${first.x.toFixed(2)},${baseline} ${line} ${last.x.toFixed(2)},${baseline}`
+    };
+  });
+}
+
+// Probe the original samples, not evenly spaced indices or the downsampled drawing.
+export function nearestTrendIndex(samples: TrendSegment['points'], timestamp: number) {
+  if (!samples.length) return -1;
+  let low = 0;
+  let high = samples.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (samples[middle].timestamp < timestamp) low = middle + 1;
+    else high = middle;
+  }
+  if (low > 0 && timestamp - samples[low - 1].timestamp < samples[low].timestamp - timestamp) return low - 1;
+  return low;
 }
 
 export function downsampleTrendSegments(segments: TrendSegment[], bucketCount: number): TrendSegment[] {

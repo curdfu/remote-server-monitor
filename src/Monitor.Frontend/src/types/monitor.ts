@@ -129,6 +129,7 @@ export interface RealtimeOverviewDto {
 
 export interface ProcessCpuUsageDto {
   processId: number;
+  iconKey?: string | null;
   processName: string;
   cpuUsagePercent: number;
 }

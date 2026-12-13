@@ -44,17 +44,7 @@ public sealed class MonitorRealtimeBroadcaster(
         ProcessCpuSnapshot snapshot,
         CancellationToken cancellationToken)
     {
-        var processCpuDto = new ProcessCpuRealtimeDto
-        {
-            SampleTime = snapshot.SampleTime,
-            IsReady = snapshot.IsReady,
-            Processes = snapshot.Processes.Select(process => new ProcessCpuUsageDto
-            {
-                ProcessId = process.ProcessId,
-                ProcessName = process.ProcessName,
-                CpuUsagePercent = process.CpuUsagePercent
-            }).ToArray()
-        };
+        var processCpuDto = snapshot.ToRealtimeDto();
 
         await hubContext.Clients
             .Group(MonitorHub.HardwareGroup)

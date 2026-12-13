@@ -42,15 +42,18 @@ test('runtime snapshots reject stale or invalid data and accept a server reboot'
   assert.equal(isRuntimeSnapshotNewer(current, { sampleTime: '2026-11-06T08:01:00Z', uptimeSeconds: -1 }), false);
 });
 
-test('all pages remove their banner while preserving refresh and save actions', async () => {
+test('page headings retain refresh actions and the dirty settings form owns its only submit button', async () => {
   const [dashboard, network, settings] = await Promise.all(['Dashboard', 'Network', 'Settings'].map((name) =>
     readFile(new URL(`./src/views/${name}View.vue`, import.meta.url), 'utf8')));
-  for (const source of [dashboard, network, settings]) assert.doesNotMatch(source, /PageHeader|page-header/);
-  assert.match(dashboard, /dashboard-core-metrics-header[\s\S]*?@click="refreshDashboard"/);
-  assert.match(network, /network-filter-heading[\s\S]*?@click="refreshApps"/);
-  assert.match(settings, /settings-profile-tools[\s\S]*?@click="refreshSettings\(\)"/);
+  for (const [source, action] of [[dashboard, 'refreshDashboard'], [network, 'refreshApps'], [settings, 'refreshSettings()']]) {
+    const header = source.slice(0, source.indexOf('class="stack"'));
+    assert.equal((source.match(/<h1\b/g) ?? []).length, 1);
+    assert.ok(header.includes(`@click="${action}"`));
+  }
+  assert.match(dashboard, /已运行[\s\S]*?uptimeText/);
   assert.equal((settings.match(/type="submit"/g) ?? []).length, 1);
-  assert.match(settings, /type="submit" form="settings-form"/);
+  const form = settings.match(/<form[^>]+id="settings-form"[^>]*@submit.prevent="save"[^>]*>([\s\S]*?)<\/form>/)?.[1] ?? '';
+  assert.match(form, /v-if="isDirty" class="save-bar"[\s\S]+?type="submit"/);
 });
 
 test('global runtime shares the existing polling lifecycle without a hardware subscription or extra clock', async () => {

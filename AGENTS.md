@@ -85,9 +85,15 @@ This file gives coding agents repository-specific guidance for working in
   Tests include behavior checks and a small number of source-structure guards;
   source matching is not a substitute for browser interaction testing.
   `system-runtime.test.js` covers shared runtime formatting, snapshot ordering,
-  banner removal, and preservation of page actions.
-  Responsive layout guards cover navigation, date controls, and the dashboard's
-  metric order, shared columns, trend controls, and process name disclosure.
+  page headings, and preservation of page actions. `application-icon.test.js`
+  covers icon keys and SVG fallback selection; `IconEndpointsTests` covers
+  observed process identity, registry lookup, caching, and Windows PNG extraction.
+  `dashboard-core-metrics-panel.test.js` exercises SignalR recovery without a
+  new sample, independent dashboard errors, and late startup failures.
+  Responsive layout guards cover two-row navigation, date controls, dashboard
+  metrics and trend controls, ranking bars, and process name disclosure.
+  Compare the three views with `原型/效果图` at 1440px and 390px using isolated
+  HTTP and SignalR samples, never production settings or ignore mutations.
   Check the dashboard at phone and tablet widths in a browser; native iPad date
   controls also require a WebKit or real-device check.
 - Deployment rollback tests (mock services and temporary directories only):

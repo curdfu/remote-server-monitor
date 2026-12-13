@@ -22,6 +22,7 @@ public static class WebApplicationExtensions
 
         app.MapHealthEndpoints();
         app.MapOverviewEndpoints();
+        app.MapIconEndpoints();
         app.MapHardwareEndpoints();
         app.MapNetworkEndpoints();
         app.MapSettingsEndpoints();

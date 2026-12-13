@@ -29,7 +29,7 @@ public static class OverviewEndpoints
             return Results.Ok(new RealtimeOverviewDto
             {
                 Hardware = ToHardwareDto(hardware, diskUsageSnapshot),
-                ProcessCpu = ToProcessCpuDto(processCpuSnapshotBuffer.GetLatest())
+                ProcessCpu = processCpuSnapshotBuffer.GetLatest().ToRealtimeDto()
             });
         });
 
@@ -73,22 +73,6 @@ public static class OverviewEndpoints
                 FreeBytes = space.FreeBytes
             }).ToArray(),
             UptimeSeconds = hardware.System.UptimeSeconds
-        };
-    }
-
-    private static ProcessCpuRealtimeDto ToProcessCpuDto(
-        Monitor.Hardware.Models.ProcessCpuSnapshot? snapshot)
-    {
-        return new ProcessCpuRealtimeDto
-        {
-            SampleTime = snapshot?.SampleTime,
-            IsReady = snapshot?.IsReady == true,
-            Processes = snapshot?.Processes.Select(process => new ProcessCpuUsageDto
-            {
-                ProcessId = process.ProcessId,
-                ProcessName = process.ProcessName,
-                CpuUsagePercent = process.CpuUsagePercent
-            }).ToArray() ?? Array.Empty<ProcessCpuUsageDto>()
         };
     }
 }

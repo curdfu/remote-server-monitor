@@ -208,7 +208,7 @@ public static class NetworkEndpoints
         return errors;
     }
 
-    private static bool IsValidAppKey(string? appKey)
+    internal static bool IsValidAppKey(string? appKey)
     {
         return appKey is { Length: AppKeyLength } &&
                appKey.All(character => char.IsAsciiHexDigit(character));

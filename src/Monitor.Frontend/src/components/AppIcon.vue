@@ -1,174 +1,145 @@
 <template>
-  <svg
-    class="app-icon"
-    :style="iconStyle"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
+  <svg class="icon" :width="size" :height="size" viewBox="0 0 24 24" aria-hidden="true">
     <template v-if="name === 'home'">
-      <path d="M3 11.5 12 4l9 7.5" />
-      <path d="M5.5 10.5V20h13V10.5" />
-      <path d="M10 20v-5.5h4V20" />
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </template>
-
-    <template v-else-if="name === 'dashboard'">
-      <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
-      <rect x="13.5" y="3.5" width="7" height="5" rx="2" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
-      <rect x="13.5" y="11.5" width="7" height="9" rx="2" />
-    </template>
-
     <template v-else-if="name === 'network'">
-      <path d="M5 17c2.5-4.5 5.5-6.5 9.5-9" />
-      <path d="M9 19c1.5-2.7 3.7-4.8 7-7" />
-      <path d="M4 8.5h4" />
-      <path d="M16 15.5h4" />
-      <circle cx="4" cy="8.5" r="1.5" />
-      <circle cx="20" cy="15.5" r="1.5" />
-      <circle cx="9.5" cy="19" r="1.5" />
-      <circle cx="15" cy="8" r="1.5" />
+      <rect x="8.5" y="2.5" width="7" height="5.5" rx="1.3" />
+      <rect x="2" y="16" width="7" height="5.5" rx="1.3" />
+      <rect x="15" y="16" width="7" height="5.5" rx="1.3" />
+      <path d="M12 8v4m-6.5 4v-4h13v4" />
     </template>
-
     <template v-else-if="name === 'settings'">
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9V20a2 2 0 0 1-4 0v-.2a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4a2 2 0 0 1 0-4h.2a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4a2 2 0 0 1 4 0v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6H20a2 2 0 0 1 0 4h-.2a1 1 0 0 0-.9.6Z" />
+      <path d="M10 2h4l.7 2.7 2.1 1.2 2.7-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.7-.7-2.1 1.2L14 22h-4l-.7-2.7-2.1-1.2-2.7.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.7.7 2.1-1.2z" />
+      <circle cx="12" cy="12" r="3.4" />
     </template>
-
-    <template v-else-if="name === 'cpu'">
-      <rect x="7" y="7" width="10" height="10" rx="2.5" />
-      <rect x="10" y="10" width="4" height="4" rx="1" />
-      <path d="M9 3.5v2.2M15 3.5v2.2M9 18.3v2.2M15 18.3v2.2M20.5 9h-2.2M20.5 15h-2.2M5.7 9H3.5M5.7 15H3.5" />
-    </template>
-
-    <template v-else-if="name === 'memory'">
-      <path d="M5 8.5h14v7H5z" />
-      <path d="M8 12h.01M12 12h.01M16 12h.01" />
-      <path d="M7 6V4.5M11 6V4.5M15 6V4.5M17 18v1.5M13 18v1.5M9 18v1.5" />
-    </template>
-
-    <template v-else-if="name === 'temperature'">
-      <path d="M10 5a2 2 0 1 1 4 0v7.2a4.2 4.2 0 1 1-4 0Z" />
-      <path d="M12 9v6" />
-      <path d="M12 17.8a1.2 1.2 0 1 0 0-.01" />
-    </template>
-
-    <template v-else-if="name === 'power'">
-      <path d="M12 3v7" />
-      <path d="M7.7 5.8a7 7 0 1 0 8.6 0" />
-    </template>
-
-    <template v-else-if="name === 'uptime'">
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 7.5V12l3 2" />
-      <path d="M12 4v1.3M20 12h-1.3M12 20v-1.3M4 12h1.3" />
-    </template>
-
-    <template v-else-if="name === 'disk'">
-      <ellipse cx="12" cy="6.5" rx="6.5" ry="2.8" />
-      <path d="M5.5 6.5v7c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8v-7" />
-      <path d="M5.5 10c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8" />
-      <path d="M16.5 18.5c0 1-1.8 2-4.5 2s-4.5-1-4.5-2" />
-    </template>
-
-    <template v-else-if="name === 'upload'">
-      <path d="M12 20V6" />
-      <path d="m7 11 5-5 5 5" />
-      <path d="M5 20h14" />
-    </template>
-
-    <template v-else-if="name === 'download'">
-      <path d="M12 4v14" />
-      <path d="m7 13 5 5 5-5" />
-      <path d="M5 20h14" />
-    </template>
-
-    <template v-else-if="name === 'traffic'">
-      <path d="M4 16h4l2-5 4 8 2-4h4" />
-      <path d="M4 8h3l2 3 3-6 3 9 2-4h3" opacity=".55" />
-    </template>
-
-    <template v-else-if="name === 'apps'">
-      <rect x="4" y="4" width="7" height="7" rx="2" />
-      <rect x="13" y="4" width="7" height="7" rx="2" />
-      <rect x="4" y="13" width="7" height="7" rx="2" />
-      <path d="M13 16.5h7" />
-      <path d="M13 20h7" />
-    </template>
-
-    <template v-else-if="name === 'palette'">
-      <path d="M12 4a8 8 0 0 0 0 16h1.2a2 2 0 0 0 0-4H12a2 2 0 1 1 0-4h1a4 4 0 0 0 0-8Z" />
-      <circle cx="7.5" cy="10" r="1" />
-      <circle cx="9.5" cy="7.5" r="1" />
-      <circle cx="13" cy="7" r="1" />
-    </template>
-
-    <template v-else-if="name === 'status'">
-      <circle cx="12" cy="12" r="7" />
-      <path d="m9.2 12.1 1.7 1.7 4-4" />
-    </template>
-
     <template v-else-if="name === 'refresh'">
-      <path d="M20 11a8 8 0 0 0-13.7-5.4L4 8" />
-      <path d="M4 4v4h4" />
-      <path d="M4 13a8 8 0 0 0 13.7 5.4L20 16" />
-      <path d="M16 16h4v4" />
+      <path d="M20 5v5h-5M4 19v-5h5M20 10a8.2 8.2 0 0 0-14.8-3M4 14a8.2 8.2 0 0 0 14.8 3" />
     </template>
-
-    <template v-else-if="name === 'eye-off'">
-      <path d="M3 3l18 18" />
-      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
-      <path d="M9.9 4.4A10.8 10.8 0 0 1 12 4.2c4.8 0 8.1 4.3 9 7.8a11.8 11.8 0 0 1-2.1 4.2" />
-      <path d="M6.6 6.6A12 12 0 0 0 3 12c.9 3.5 4.2 7.8 9 7.8 1.4 0 2.7-.4 3.8-1" />
+    <template v-else-if="name === 'clock'">
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M12 6.8V12l3.2 2" />
     </template>
-
-    <template v-else-if="name === 'restore'">
-      <path d="M4 10a8 8 0 1 1 2.3 7.7" />
-      <path d="M4 5v5h5" />
-      <path d="M12 8v4l2.8 1.8" />
+    <template v-else-if="name === 'cpu'">
+      <rect x="5" y="5" width="14" height="14" rx="2.5" />
+      <path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3" />
     </template>
-
+    <template v-else-if="name === 'memory'">
+      <rect x="2" y="5" width="20" height="12" rx="2" />
+      <path d="M2 14h20M6 17v2m4-2v2m4-2v2m4-2v2M7 9v2m5-2v2m5-2v2" />
+    </template>
+    <template v-else-if="name === 'temp'">
+      <path d="M9 13.5V5a3 3 0 0 1 6 0v8.5a5 5 0 1 1-6 0Z" />
+      <path d="M12 9v8m6-10h2m-2 4h1" />
+      <circle cx="12" cy="17" r="1.2" />
+    </template>
+    <template v-else-if="name === 'drive'">
+      <path d="M2.5 14 5.1 5.5a1.6 1.6 0 0 1 1.6-1.2h10.6a1.6 1.6 0 0 1 1.6 1.2l2.6 8.5" />
+      <rect x="2" y="12.5" width="20" height="7.2" rx="2" />
+      <path d="M6 16.2h.1m3.2 0h.1" />
+    </template>
+    <template v-else-if="name === 'wave'">
+      <path d="M2 12h4l3-9 5 18 3-9h5" />
+    </template>
+    <template v-else-if="name === 'bolt'">
+      <path d="M14 2 4 14h7l-1 8 10-13h-7z" />
+    </template>
+    <template v-else-if="name === 'sun'">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+    </template>
+    <template v-else-if="name === 'moon'">
+      <path d="M20.9 14.4A9.2 9.2 0 1 1 9.6 3.1a7.6 7.6 0 0 0 11.3 11.3Z" />
+    </template>
+    <template v-else-if="name === 'monitor'">
+      <rect x="2" y="3.5" width="20" height="13.5" rx="2" />
+      <path d="M8 21h8m-4-4v4" />
+    </template>
+    <template v-else-if="name === 'check'">
+      <path d="m4 12 5 5L20 6" />
+    </template>
     <template v-else-if="name === 'close'">
-      <path d="M6.5 6.5 17.5 17.5" />
-      <path d="M17.5 6.5 6.5 17.5" />
+      <path d="m6 6 12 12M6 18 18 6" />
+    </template>
+    <template v-else-if="name === 'right'">
+      <path d="m9 6 6 6-6 6" />
+    </template>
+    <template v-else-if="name === 'chevron'">
+      <path d="m6 9 6 6 6-6" />
+    </template>
+    <template v-else-if="name === 'info'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5m0-8h.01" />
+    </template>
+    <template v-else-if="name === 'alarm'">
+      <path d="M10.6 4 2.5 18a1.5 1.5 0 0 0 1.3 2.3h16.4a1.5 1.5 0 0 0 1.3-2.3L13.4 4a1.6 1.6 0 0 0-2.8 0Z" />
+      <path d="M12 9v4m0 3h.01" />
+    </template>
+    <template v-else-if="name === 'up'">
+      <path d="M12 20V4m-6 6 6-6 6 6" />
+    </template>
+    <template v-else-if="name === 'down'">
+      <path d="M12 4v16m-6-6 6 6 6-6" />
+    </template>
+    <template v-else-if="name === 'both'">
+      <path d="M7 20V4l-4 4m4-4 4 4m6-4v16l4-4m-4 4-4-4" />
+    </template>
+    <template v-else-if="name === 'filter'">
+      <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+      <circle cx="9" cy="7" r="2.2" />
+      <circle cx="15" cy="17" r="2.2" />
+    </template>
+    <template v-else-if="name === 'calendar'">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7.5 3v4m9-4v4M3 10h18" />
+    </template>
+    <template v-else-if="name === 'leaf'">
+      <path d="M20 3C17 5 7 4 4.5 10.5a6.7 6.7 0 0 0 9 9C21 17 20 7 20 3ZM3 21l11-11" />
+    </template>
+    <template v-else-if="name === 'balance'">
+      <path d="M4 19a10 10 0 1 1 16 0H4Zm8-4 5-6" />
+      <circle cx="12" cy="15" r="1.3" />
+    </template>
+    <template v-else-if="name === 'sort'">
+      <path d="M4 6h9m-9 6h6m-6 6h3M17 5v14l-3-3m3 3 3-3" />
     </template>
   </svg>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
-const props = defineProps<{
+withDefaults(defineProps<{
   name:
     | 'home'
-    | 'dashboard'
     | 'network'
     | 'settings'
+    | 'refresh'
+    | 'clock'
     | 'cpu'
     | 'memory'
-    | 'temperature'
-    | 'power'
-    | 'uptime'
-    | 'disk'
-    | 'upload'
-    | 'download'
-    | 'traffic'
-    | 'apps'
-    | 'palette'
-    | 'status'
-    | 'refresh'
-    | 'eye-off'
-    | 'restore'
-    | 'close';
+    | 'temp'
+    | 'drive'
+    | 'wave'
+    | 'bolt'
+    | 'sun'
+    | 'moon'
+    | 'monitor'
+    | 'check'
+    | 'close'
+    | 'right'
+    | 'chevron'
+    | 'info'
+    | 'alarm'
+    | 'up'
+    | 'down'
+    | 'both'
+    | 'filter'
+    | 'calendar'
+    | 'leaf'
+    | 'balance'
+    | 'sort';
   size?: number | string;
-}>();
-
-const iconStyle = computed(() => {
-  const size = typeof props.size === 'number' ? `${props.size}px` : props.size;
-  return size ? { width: size, height: size } : undefined;
-});
+}>(), { size: 18 });
 </script>

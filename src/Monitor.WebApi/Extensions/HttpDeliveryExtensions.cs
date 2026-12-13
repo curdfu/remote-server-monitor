@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
+using Monitor.WebApi.Endpoints;
 
 namespace Monitor.WebApi.Extensions;
 
@@ -31,7 +32,10 @@ public static partial class HttpDeliveryExtensions
             {
                 context.Response.OnStarting(() =>
                 {
-                    context.Response.Headers.CacheControl = "no-store";
+                    var isIcon = context.Response.StatusCode == StatusCodes.Status200OK &&
+                                 context.Response.ContentType == "image/png" &&
+                                 context.GetEndpoint()?.Metadata.GetMetadata<IconEndpoints.IconMetadata>() is not null;
+                    context.Response.Headers.CacheControl = isIcon ? "private,max-age=300" : "no-store";
                     return Task.CompletedTask;
                 });
             }

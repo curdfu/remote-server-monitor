@@ -1,0 +1,668 @@
+.dashboard-page .duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.57fr) minmax(0, 1fr);
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.dashboard-page .key-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr .94fr;
+  padding: 23px 0;
+}
+
+.dashboard-page .gauge,
+.dashboard-page .aux {
+  min-width: 0;
+  padding: 0 clamp(20px, 2.05vw, 34px);
+}
+
+.dashboard-page .key-grid > * + * {
+  border-left: 1px solid var(--rule);
+}
+
+.dashboard-page .gauge-label {
+  gap: 9px;
+  color: var(--sub);
+  font-weight: 500;
+}
+
+.dashboard-page .gauge-label svg,
+.dashboard-page .aux svg {
+  color: var(--muted);
+}
+
+.dashboard-page .danger {
+  --warn: var(--danger);
+  --sand: color-mix(in srgb, var(--danger) 10%, var(--panel));
+}
+
+.dashboard-page .flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--sand);
+  color: var(--warn);
+  font-size: var(--xs);
+  font-weight: 500;
+}
+
+.dashboard-page .flag svg {
+  color: inherit;
+}
+
+.dashboard-page .gauge-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 6px 0 7px;
+}
+
+.dashboard-page .spark {
+  flex: 1;
+  min-width: 0;
+  max-width: 132px;
+  height: 45px;
+  overflow: visible;
+}
+
+.dashboard-page .hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--muted);
+  font-size: var(--sm);
+  white-space: nowrap;
+}
+
+.dashboard-page .hint b {
+  color: var(--sub);
+  font-weight: 500;
+}
+
+.dashboard-page .aux {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  color: var(--sub);
+}
+
+.dashboard-page .aux .line {
+  gap: 9px;
+}
+
+.dashboard-page .aux b {
+  font: 600 17px/1.4 var(--num);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.dashboard-page .aux b small {
+  color: var(--sub);
+  font-weight: 400;
+}
+
+.dashboard-page .aux .mobile-temp {
+  display: none;
+}
+
+.dashboard-page .warning,
+.dashboard-page .warning .unit,
+.dashboard-page .aux b.warning,
+.dashboard-page .aux b.warning small,
+.dashboard-page .aux .mobile-temp.warning b,
+.dashboard-page .aux .mobile-temp.warning small {
+  color: var(--warn);
+}
+
+.dashboard-page .hardware-drive span {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .hardware-drive b {
+  white-space: nowrap;
+}
+
+.dashboard-page .hardware-note {
+  margin-top: 12px;
+}
+
+/* The plot fills the remaining height of the process ranking row. */
+.dashboard-page .plot-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page .plot-sheet .notice {
+  margin: 0 var(--pad) 12px;
+}
+
+.dashboard-page .plot {
+  position: relative;
+  flex: 1;
+  min-height: 235px;
+  margin: 0 var(--pad) 18px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.dashboard-page .plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.dashboard-page .plot text {
+  fill: var(--muted);
+  font: var(--sm) var(--num);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page .plot .value-tag {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.dashboard-page .trend-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--sm);
+}
+
+.dashboard-page .proc {
+  grid-template-columns: 20px minmax(90px, 1fr) 56px minmax(108px, 36%);
+}
+
+.dashboard-page .proc .measure b {
+  min-width: max-content;
+  color: var(--ink);
+}
+
+.dashboard-page .proc .pid {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .process-cpu-name {
+  overflow: hidden;
+  min-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.dashboard-page .process-cpu-name:hover,
+.dashboard-page .process-cpu-name[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.dashboard-page .process-cpu-full-name {
+  grid-column: 2 / -1;
+  min-width: 0;
+  padding-bottom: 8px;
+  font-size: var(--sm);
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .dashboard-process-panel .list > .small {
+  margin-block: 8px;
+}
+
+.dashboard-page .drive {
+  grid-template-columns: .65fr 1.7fr .78fr .68fr;
+}
+
+.dashboard-page .drive .line,
+.dashboard-page .disk .line {
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .drive .icon,
+.dashboard-page .disk .icon {
+  color: var(--muted);
+}
+
+.dashboard-page .drive .measure {
+  --bar: var(--secondary);
+}
+
+.dashboard-page .drive .measure.warning {
+  --bar: var(--hot);
+}
+
+.dashboard-page .drive .measure b {
+  min-width: max-content;
+  font-weight: 500;
+}
+
+.dashboard-page .drive-details .drive {
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+
+.dashboard-page .drive-details .drive::-webkit-details-marker {
+  display: none;
+}
+
+.dashboard-page .hd + .drive-details .drive {
+  border-color: var(--rule);
+}
+
+.dashboard-page .drive-details .drive:hover,
+.dashboard-page .drive-details[open] .drive {
+  background: var(--quiet);
+}
+
+.dashboard-page .drive-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 0 12px;
+  font-size: var(--sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .drive-info dt {
+  color: var(--muted);
+  font-size: var(--xs);
+}
+
+.dashboard-page .disk {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dashboard-page .disk b {
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.dashboard-page .lower .card-head {
+  min-height: 60px;
+}
+
+.dashboard-page .lower .row:not(.hd) {
+  min-height: 43px;
+}
+
+.dashboard-page .lower .track {
+  height: 7px;
+}
+
+.dashboard-page .lower .list {
+  padding-bottom: 13px;
+}
+
+.dashboard-page .lower .row.hd {
+  min-height: 27px;
+}
+
+@media (max-width: 1180px) {
+  .dashboard-page .duo {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .dashboard-page .key-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.02fr;
+  }
+
+  .dashboard-page .gauge,
+  .dashboard-page .aux {
+    padding-inline: 20px;
+  }
+
+  .dashboard-page .spark {
+    max-width: 92px;
+    height: 39px;
+  }
+
+  .dashboard-page .aux b {
+    font-size: 16px;
+  }
+
+  .dashboard-page .aux .space {
+    gap: 6px;
+  }
+
+  .dashboard-page .gauge-body {
+    gap: 10px;
+  }
+
+  .dashboard-page .hint {
+    font-size: var(--xs);
+  }
+
+  .dashboard-page .proc {
+    grid-template-columns: 16px minmax(0, 1fr) 41px 31%;
+  }
+}
+
+@media (max-width: 980px) {
+  .dashboard-page .key-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 19px 0 0;
+  }
+
+  .dashboard-page .key-grid .aux {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 16px;
+    padding: 0;
+    border-left: 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dashboard-page .aux .space {
+    padding: 14px 18px;
+    gap: 6px;
+  }
+
+  .dashboard-page .aux .line {
+    gap: 7px;
+    font-size: var(--sm);
+  }
+
+  .dashboard-page .gauge {
+    padding-inline: 18px;
+  }
+
+  .dashboard-page .gauge-body {
+    gap: 7px;
+  }
+
+  .dashboard-page .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-page .proc {
+    grid-template-columns: 20px minmax(0, 1fr) 70px 40%;
+  }
+
+  .dashboard-page .proc:not(.hd) {
+    min-height: 43px;
+  }
+
+  .dashboard-page .plot {
+    min-height: 222px;
+  }
+
+  .dashboard-page .drive {
+    grid-template-columns: minmax(68px, .75fr) minmax(100px, 1.55fr) 1fr 59px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .gauge {
+    padding: 0 var(--pad);
+  }
+
+  .dashboard-page .key-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 16px;
+  }
+
+  .dashboard-page .gauge:nth-child(3) {
+    display: none;
+  }
+
+  .dashboard-page .gauge-label {
+    font-size: var(--sm);
+    gap: 7px;
+  }
+
+  .dashboard-page .gauge-label .flag {
+    padding: 0;
+    background: none;
+    white-space: nowrap;
+  }
+
+  .dashboard-page .gauge-label .flag svg {
+    display: none;
+  }
+
+  .dashboard-page .gauge-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin: 6px 0;
+  }
+
+  .dashboard-page .spark {
+    width: 100%;
+    max-width: 100%;
+    height: 30px;
+  }
+
+  .dashboard-page .gauge .hint {
+    gap: 0 4px;
+  }
+
+  .dashboard-page .key-grid .aux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 14px;
+    padding: 5px 0;
+  }
+
+  .dashboard-page .aux .mobile-temp {
+    display: flex;
+  }
+
+  .dashboard-page .aux .space {
+    padding: 10px var(--pad);
+    flex-wrap: wrap;
+    gap: 1px 5px;
+    align-items: baseline;
+  }
+
+  .dashboard-page .aux .space:nth-child(even) {
+    border-left: 1px solid var(--hair);
+  }
+
+  .dashboard-page .aux .line {
+    font-size: var(--xs);
+    gap: 4px;
+    color: var(--muted);
+  }
+
+  .dashboard-page .aux svg {
+    display: none;
+  }
+
+  .dashboard-page .aux b {
+    font-size: 15px;
+  }
+
+  .dashboard-page .aux b small {
+    font-size: var(--xs);
+  }
+
+  .dashboard-page .aux .flag {
+    padding: 0;
+    background: none;
+  }
+
+  .dashboard-page .lower .card-head {
+    min-height: 56px;
+    padding-block: 14px 10px;
+  }
+
+  .dashboard-page .plot {
+    min-height: 184px;
+    margin: 0 14px 14px;
+  }
+
+  .dashboard-page .proc {
+    grid-template-columns: 13px minmax(0, 1fr) 40px 29%;
+    gap: 8px;
+  }
+
+  .dashboard-page .proc .identity {
+    font-size: var(--sm);
+    gap: 7px;
+  }
+
+  .dashboard-page .proc .measure {
+    gap: 8px;
+  }
+
+  .dashboard-page .drive {
+    grid-template-columns: 60px minmax(0, 1fr) 77px;
+    gap: 8px;
+  }
+
+  .dashboard-page .drive .used {
+    display: none;
+  }
+
+  .dashboard-page .drive .line,
+  .dashboard-page .disk .line {
+    gap: 6px;
+    font-size: var(--sm);
+  }
+
+  .dashboard-page .drive .line .icon {
+    width: 16px;
+  }
+
+  .dashboard-page .drive-details .line::after {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border: solid var(--muted);
+    border-width: 0 1px 1px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+
+  .dashboard-page .drive-details[open] .line::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+
+  .dashboard-page .drive .measure {
+    gap: 6px;
+  }
+
+  .dashboard-page .lower .row:not(.hd) {
+    font-size: var(--sm);
+  }
+
+  .dashboard-page .row.disk:not(.hd) {
+    gap: 8px;
+  }
+
+  .dashboard-page .disk b {
+    font-size: var(--base);
+  }
+}
+
+@media (max-width: 540px) {
+  .dashboard-page .plot-head .plot-meta,
+  .dashboard-page .plot-head .split {
+    display: none;
+  }
+
+  .dashboard-page .plot-head {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-page .plot-head .seg button {
+    padding-inline: 10px;
+  }
+
+  .dashboard-page .aux .space {
+    flex-direction: column;
+    gap: 3px;
+    padding-block: 8px;
+  }
+
+  .dashboard-page .aux .line {
+    gap: 6px;
+  }
+
+  .dashboard-page .aux .space b {
+    font-size: 17px;
+  }
+
+  .dashboard-page .key-grid .aux {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-page .home-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    padding-block: 12px;
+  }
+
+  .dashboard-page .home-head .title-block {
+    display: contents;
+  }
+
+  .dashboard-page .home-head .meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: nowrap;
+  }
+
+  .dashboard-page .home-head .actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dashboard-page .plot-head .seg button {
+    padding-inline: 7px;
+  }
+
+  .dashboard-page .proc {
+    grid-template-columns: 12px minmax(0, 1fr) 38px 56px;
+    gap: 6px;
+  }
+
+  .dashboard-page .proc .track,
+  .dashboard-page .proc.hd .icon {
+    display: none;
+  }
+
+  .dashboard-page .proc .measure {
+    justify-content: flex-end;
+  }
+
+  .dashboard-page .gauge .hint {
+    white-space: normal;
+  }
+
+  .dashboard-page .gauge-body {
+    gap: 4px;
+  }
+
+  .dashboard-page .drive {
+    grid-template-columns: 50px minmax(0, 1fr) 74px;
+  }
+
+  .dashboard-page .drive .line svg {
+    display: none;
+  }
+
+  .dashboard-page .plot-head .line {
+    font-size: 14px;
+  }
+}

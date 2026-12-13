@@ -60,6 +60,7 @@ public sealed class ProcessCpuCollector : IProcessCpuCollector
                     return new ProcessCpuUsage
                     {
                         ProcessId = pair.Key.ProcessId,
+                        StartTimeUtcTicks = pair.Key.FallbackName is null ? pair.Key.StartTimeTicks : null,
                         ProcessName = pair.Value.ProcessName,
                         CpuUsagePercent = Math.Clamp(usage, 0d, 100d)
                     };

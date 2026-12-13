@@ -1,332 +1,299 @@
-﻿<template>
-  <section class="page settings-page" aria-label="设置">
-    <section class="card settings-profile-panel" aria-labelledby="settings-profile-title">
-      <div class="section-header settings-profile-header">
-        <div>
-          <h3 id="settings-profile-title">运行策略</h3>
-          <p class="settings-section-description">预设仅调整硬件采样与网络处理频率；统计粒度、历史保留时间和排行数量保持不变。</p>
-        </div>
-        <div class="settings-profile-tools">
-          <p class="settings-profile-current">当前策略 <strong>{{ activeProfileLabel }}</strong></p>
-          <div class="settings-actions">
-            <button type="button" class="ghost-button settings-action-button" :disabled="isBusy" @click="refreshSettings()">
-              刷新
-            </button>
-            <button type="submit" form="settings-form" class="settings-save-button" :disabled="!canSave || !isDirty">
-              {{ isSaving ? '保存中...' : '保存' }}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-profile-options" role="group" aria-label="选择运行策略">
-        <button
-          v-for="profile in performanceProfiles"
-          :key="profile.id"
-          type="button"
-          class="settings-profile-option"
-          :class="{ 'settings-profile-option-active': activeProfileId === profile.id }"
-          :aria-pressed="activeProfileId === profile.id"
-          :disabled="isBusy"
-          @click="applyPerformanceProfile(profile)"
-        >
-          <span class="settings-profile-marker" aria-hidden="true"></span>
-          <span class="settings-profile-copy">
-            <span class="settings-profile-label">{{ profile.label }}</span>
-            <span class="settings-profile-description">{{ profile.description }}</span>
-          </span>
-          <span class="settings-profile-values">硬件 {{ profile.values.hardwareSampleIntervalMs }} ms · 网络 {{ profile.values.networkProcessingIntervalMs }} ms</span>
+<template>
+  <section class="settings-page" aria-labelledby="settings-title">
+    <div class="page-head">
+      <h1 id="settings-title">监控设置</h1>
+      <div class="actions">
+        <span class="small" role="status">{{ syncStatus }}</span>
+        <button type="button" class="btn" :disabled="isBusy" @click="refreshSettings()">
+          <AppIcon name="refresh" :size="16" />重新读取
         </button>
       </div>
-
-      <dl class="settings-impact-grid" aria-label="策略影响估算">
-        <div class="settings-impact-item">
-          <dt>硬件样本</dt>
-          <dd>{{ hardwareSamplesPerMinute }}<span> / 分钟</span></dd>
-        </div>
-        <div class="settings-impact-item">
-          <dt>理论样本量</dt>
-          <dd>{{ hardwareSamplesPerDay }}<span> / 天</span></dd>
-        </div>
-        <div class="settings-impact-item">
-          <dt>网络处理检查</dt>
-          <dd>{{ networkProcessingChecksPerMinute }}<span> / 分钟</span></dd>
-        </div>
-        <div class="settings-impact-item">
-          <dt>资源倾向</dt>
-          <dd>{{ resourceImpactLabel }}</dd>
-        </div>
-      </dl>
-    </section>
-
-    <div v-if="errorMessage" class="card settings-error error-state" role="alert">
-      {{ errorMessage }}
     </div>
 
-    <div class="settings-content-grid">
-      <form id="settings-form" class="card settings-layout" @submit.prevent="save">
-        <section class="settings-group" aria-labelledby="settings-port-title">
-          <div class="section-header settings-group-header">
-            <div>
-              <h3 id="settings-port-title">访问端口</h3>
-              <p class="settings-section-description">配置 Web 服务的 HTTP 监听端口</p>
-            </div>
-          </div>
-
-          <div class="settings-fields">
-            <label class="field" for="settings-http-port">
-              <span>HTTP 端口</span>
-              <input id="settings-http-port" v-model.number="form.httpPort" type="number" min="1" max="65535" :disabled="isBusy" :aria-invalid="Boolean(validation.httpPort)" :aria-describedby="validation.httpPort ? 'settings-http-port-help settings-http-port-error' : 'settings-http-port-help'" />
-              <small id="settings-http-port-help" class="field-help">本地页面访问端口，例如 http://127.0.0.1:5188。保存后需要重启服务。</small>
-              <small v-if="validation.httpPort" id="settings-http-port-error" class="field-error">{{ validation.httpPort }}</small>
-            </label>
-          </div>
-        </section>
-
-        <section class="settings-group" aria-labelledby="settings-sampling-title">
-          <div class="section-header settings-group-header">
-            <div>
-              <h3 id="settings-sampling-title">采样与统计</h3>
-              <p class="settings-section-description">配置硬件数据的采集频率和网络历史数据的聚合粒度</p>
-            </div>
-          </div>
-
-          <div class="settings-fields">
-            <label class="field" for="settings-hardware-interval">
-              <span>硬件采样间隔 (ms)</span>
-              <input id="settings-hardware-interval" v-model.number="form.hardwareSampleIntervalMs" type="number" min="500" max="60000" :disabled="isBusy" :aria-invalid="Boolean(validation.hardwareSampleIntervalMs)" :aria-describedby="validation.hardwareSampleIntervalMs ? 'settings-hardware-interval-help settings-hardware-interval-error' : 'settings-hardware-interval-help'" />
-              <small id="settings-hardware-interval-help" class="field-help">建议 1000ms 左右，兼顾刷新速度和资源占用。</small>
-              <small v-if="validation.hardwareSampleIntervalMs" id="settings-hardware-interval-error" class="field-error">{{ validation.hardwareSampleIntervalMs }}</small>
-            </label>
-
-            <label class="field" for="settings-network-interval">
-              <span>网络处理间隔 (ms)</span>
-              <input id="settings-network-interval" v-model.number="form.networkProcessingIntervalMs" type="number" min="500" max="60000" :disabled="isBusy" :aria-invalid="Boolean(validation.networkProcessingIntervalMs)" :aria-describedby="validation.networkProcessingIntervalMs ? 'settings-network-interval-help settings-network-interval-error' : 'settings-network-interval-help'" />
-              <small id="settings-network-interval-help" class="field-help">控制网络事件追平、完成时间桶轮转和持久化检查；ETW 原始事件仍会持续采集。</small>
-              <small v-if="validation.networkProcessingIntervalMs" id="settings-network-interval-error" class="field-error">{{ validation.networkProcessingIntervalMs }}</small>
-            </label>
-
-            <label class="field" for="settings-aggregate-interval">
-              <span>默认统计粒度 (秒)</span>
-              <input id="settings-aggregate-interval" v-model.number="form.aggregateIntervalSeconds" type="number" min="1" max="3600" :disabled="isBusy" :aria-invalid="Boolean(validation.aggregateIntervalSeconds)" :aria-describedby="validation.aggregateIntervalSeconds ? 'settings-aggregate-interval-help settings-aggregate-interval-error' : 'settings-aggregate-interval-help'" />
-              <small id="settings-aggregate-interval-help" class="field-help">用于网络历史数据聚合，较小数值会带来更细的趋势。</small>
-              <small v-if="validation.aggregateIntervalSeconds" id="settings-aggregate-interval-error" class="field-error">{{ validation.aggregateIntervalSeconds }}</small>
-            </label>
-          </div>
-        </section>
-
-        <section class="settings-group" aria-labelledby="settings-history-title">
-          <div class="section-header settings-group-header">
-            <div>
-              <h3 id="settings-history-title">历史数据</h3>
-              <p class="settings-section-description">配置历史数据的保留时间和网络排行默认显示数量</p>
-            </div>
-          </div>
-
-          <div class="settings-fields">
-            <label class="field" for="settings-retention-days">
-              <span>历史保留天数</span>
-              <input id="settings-retention-days" v-model.number="form.historyRetentionDays" type="number" min="1" max="3650" :disabled="isBusy" :aria-invalid="Boolean(validation.historyRetentionDays)" :aria-describedby="validation.historyRetentionDays ? 'settings-retention-days-help settings-retention-days-error' : 'settings-retention-days-help'" />
-              <small id="settings-retention-days-help" class="field-help">超过这个天数的历史数据会被清理。</small>
-              <small v-if="validation.historyRetentionDays" id="settings-retention-days-error" class="field-error">{{ validation.historyRetentionDays }}</small>
-            </label>
-
-            <label class="field" for="settings-top-n">
-              <span>默认排行数量</span>
-              <input id="settings-top-n" v-model.number="form.topNDefault" type="number" min="1" max="100" :disabled="isBusy" :aria-invalid="Boolean(validation.topNDefault)" :aria-describedby="validation.topNDefault ? 'settings-top-n-help settings-top-n-error' : 'settings-top-n-help'" />
-              <small id="settings-top-n-help" class="field-help">影响网络页面默认显示的排行数量。</small>
-              <small v-if="validation.topNDefault" id="settings-top-n-error" class="field-error">{{ validation.topNDefault }}</small>
-            </label>
-          </div>
-        </section>
-      </form>
-
-      <aside class="settings-side" aria-labelledby="settings-notes-title">
-        <h3 id="settings-notes-title">保存说明</h3>
-        <p class="settings-side-intro">先修改草稿，再一次性保存；保存成功后会明确提示生效范围。</p>
-        <p class="settings-draft-status" :class="{ 'is-dirty': isDirty }" role="status">
-          {{ isLoading ? '正在读取配置' : !hasLoaded ? '配置尚未载入' : isDirty ? '有未保存修改' : '与已保存配置一致' }}
-        </p>
-        <ul class="settings-notes">
-          <li>端口变更保存后需要重启服务，其余配置会在运行中逐步生效。</li>
-          <li>刷新会重新读取服务端已保存的配置，并可能放弃当前草稿。</li>
-          <li>输入超出合法范围时，保存按钮会保持禁用。</li>
-        </ul>
-        <button type="button" class="ghost-button settings-reset-button" :disabled="!isDirty || isBusy" @click="resetForm">
-          放弃修改
-        </button>
-      </aside>
-    </div>
-
-    <Transition name="settings-toast">
-      <aside v-if="successMessage" class="settings-save-toast" role="status" aria-live="polite">
-        <div class="settings-save-toast-copy">
-          <strong>设置已保存</strong>
-          <p>{{ successMessage }}</p>
+    <p v-if="errorMessage && !isDirty" class="notice error" role="alert">{{ errorMessage }}</p>
+    <form v-if="form" id="settings-form" class="stack" :aria-busy="isBusy" @submit.prevent="save" @input="clearMessages">
+      <section class="card sheet settings-profile-panel" aria-labelledby="settings-profile-title">
+        <div class="space card-head">
+          <h2 id="settings-profile-title">运行策略</h2>
+          <span class="small">当前：{{ activeProfile?.label ?? '自定义' }}</span>
         </div>
-        <button class="settings-save-toast-close" type="button" aria-label="关闭保存提示" @click="clearSuccessMessage">
-          <span aria-hidden="true">×</span>
+        <p class="subline small">仅调整硬件采样和网络处理间隔。</p>
+        <div class="profile-list" role="group" aria-label="选择运行策略">
+          <button
+            v-for="profile in performanceProfiles"
+            :key="profile.id"
+            type="button"
+            class="profile"
+            :aria-pressed="activeProfile?.id === profile.id"
+            :disabled="isBusy"
+            @click="applyPerformanceProfile(profile)"
+          >
+            <span class="space">
+              <b class="line"><AppIcon :name="profile.icon" :size="21" />{{ profile.label }}</b>
+              <i class="radio" aria-hidden="true"></i>
+            </span>
+            <span>{{ profile.description }}</span>
+            <small>每 {{ profile.values.hardwareSampleIntervalMs / 1000 }} 秒一次</small>
+          </button>
+        </div>
+        <div class="impact">
+          <span>每分钟采样<strong>{{ rate(60_000, 'hardwareSampleIntervalMs') }} 次</strong></span>
+          <span>每天预计<strong>{{ rate(86_400_000, 'hardwareSampleIntervalMs') }} 条记录</strong></span>
+          <span>每分钟网络处理<strong>{{ rate(60_000, 'networkProcessingIntervalMs') }} 次</strong></span>
+        </div>
+      </section>
+
+      <div class="form-grid">
+        <section v-for="group in fieldGroups" :key="group.title" class="card sheet settings-panel" :aria-label="group.title">
+          <div class="card-head space"><h2>{{ group.title }}</h2></div>
+          <div class="list">
+            <label v-for="field in group.fields" :key="field.key" class="field-row" :for="field.id">
+              <span>
+                <b>{{ field.label }}</b>
+                <small :id="`${field.id}-help`">{{ field.help }}</small>
+                <span v-if="validation[field.key]" :id="`${field.id}-error`" class="err">{{ validation[field.key] }}</span>
+              </span>
+              <span class="field-input">
+                <input
+                  :id="field.id"
+                  v-model.number="form[field.key]"
+                  :name="field.key"
+                  type="number"
+                  inputmode="numeric"
+                  :min="field.min"
+                  :max="field.max"
+                  step="1"
+                  required
+                  :disabled="isBusy"
+                  :aria-label="field.unit ? `${field.label} (${field.unit})` : field.label"
+                  :aria-invalid="Boolean(validation[field.key])"
+                  :aria-describedby="validation[field.key] ? `${field.id}-help ${field.id}-error` : `${field.id}-help`"
+                />
+                <span>{{ field.unit }}</span>
+              </span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <p class="footnote settings-note">
+        <AppIcon name="info" :size="16" />修改 HTTP 端口需重启服务，其余设置保存后生效。
+      </p>
+      <div v-if="isDirty" class="save-bar">
+        <span v-if="errorMessage" class="err" role="alert">{{ errorMessage }}</span>
+        <span v-else class="small" role="status">{{ dirtyHint }}</span>
+        <div class="actions">
+          <button type="button" class="btn" :disabled="isBusy" @click="resetForm">放弃修改</button>
+          <button type="submit" class="btn primary" :disabled="!canSave">
+            {{ isSaving ? '保存中…' : '保存修改' }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <dialog ref="reloadDialog" aria-labelledby="reload-settings-title">
+      <div class="space modal-head">
+        <h2 id="reload-settings-title">重新读取设置？</h2>
+        <button type="button" class="square" aria-label="关闭" @click="reloadDialog?.close()">
+          <AppIcon name="close" :size="20" />
         </button>
-      </aside>
-    </Transition>
+      </div>
+      <p>这会放弃尚未保存的修改。</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" @click="reloadDialog?.close()">取消</button>
+        <button type="button" class="btn primary" :disabled="isBusy" @click="loadSettings">重新读取</button>
+      </div>
+    </dialog>
+    <div v-if="successMessage" class="toast" role="status">
+      {{ successMessage }}<button type="button" aria-label="关闭提示" @click="clearMessages">关闭</button>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
+import AppIcon from '../components/AppIcon.vue';
 import { getSettings, saveSettings } from '../services/api';
 import type { AppSettingsDto } from '../types/monitor';
 import { validateSettings } from '../utils/settingsValidation';
 
-const defaultForm: AppSettingsDto = {
-  httpPort: 5188,
-  hardwareSampleIntervalMs: 1000,
-  networkProcessingIntervalMs: 1000,
-  aggregateIntervalSeconds: 10,
-  historyRetentionDays: 30,
-  topNDefault: 10
-};
-
-type PerformanceProfileId = 'economy' | 'balanced' | 'realtime';
-
 interface PerformanceProfile {
-  id: PerformanceProfileId;
-  kicker: string;
+  id: 'economy' | 'balanced' | 'realtime';
+  icon: 'leaf' | 'balance' | 'wave';
   label: string;
   description: string;
-  values: Pick<
-    AppSettingsDto,
-    'hardwareSampleIntervalMs' | 'networkProcessingIntervalMs'
-  >;
+  values: Pick<AppSettingsDto, 'hardwareSampleIntervalMs' | 'networkProcessingIntervalMs'>;
 }
 
 const performanceProfiles: readonly PerformanceProfile[] = [
   {
     id: 'economy',
-    kicker: 'LOW OVERHEAD',
+    icon: 'leaf',
     label: '节能',
-    description: '适合长期后台运行，优先降低采样与聚合开销。',
-    values: {
-      hardwareSampleIntervalMs: 5000,
-      networkProcessingIntervalMs: 5000
-    }
+    description: '适合长时间后台运行',
+    values: { hardwareSampleIntervalMs: 5000, networkProcessingIntervalMs: 5000 }
   },
   {
     id: 'balanced',
-    kicker: 'RECOMMENDED',
+    icon: 'balance',
     label: '均衡',
-    description: '兼顾监控响应、图表细节和日常服务器开销。',
-    values: {
-      hardwareSampleIntervalMs: 2000,
-      networkProcessingIntervalMs: 2000
-    }
+    description: '兼顾刷新速度和资源占用',
+    values: { hardwareSampleIntervalMs: 2000, networkProcessingIntervalMs: 2000 }
   },
   {
     id: 'realtime',
-    kicker: 'HIGH FIDELITY',
+    icon: 'wave',
     label: '实时',
-    description: '更快响应与更细网络粒度，适合短期排障观察。',
-    values: {
-      hardwareSampleIntervalMs: 1000,
-      networkProcessingIntervalMs: 1000
-    }
+    description: '适合短时间排查异常',
+    values: { hardwareSampleIntervalMs: 1000, networkProcessingIntervalMs: 1000 }
   }
 ] as const;
 
-const form = reactive<AppSettingsDto>({ ...defaultForm });
-const original = ref<AppSettingsDto>({ ...defaultForm });
+interface SettingsField {
+  key: keyof AppSettingsDto;
+  id: string;
+  label: string;
+  help: string;
+  min: number;
+  max: number;
+  unit: string;
+}
+
+const fieldGroups: { title: string; fields: SettingsField[] }[] = [
+  {
+    title: '采样与统计',
+    fields: [
+      {
+        key: 'hardwareSampleIntervalMs', id: 'settings-hardware-interval', label: '硬件采样间隔',
+        help: '每次读取硬件指标的间隔。', min: 500, max: 60000, unit: 'ms'
+      },
+      {
+        key: 'networkProcessingIntervalMs', id: 'settings-network-interval', label: '网络处理间隔',
+        help: '网络事件持续采集，按此间隔处理。', min: 500, max: 60000, unit: 'ms'
+      },
+      {
+        key: 'aggregateIntervalSeconds', id: 'settings-aggregate-interval', label: '默认统计粒度',
+        help: '网络流量历史记录的汇总时长。', min: 1, max: 3600, unit: '秒'
+      }
+    ]
+  },
+  {
+    title: '访问与历史',
+    fields: [
+      {
+        key: 'httpPort', id: 'settings-http-port', label: 'HTTP 端口',
+        help: '修改端口后需重启服务。', min: 1, max: 65535, unit: ''
+      },
+      {
+        key: 'historyRetentionDays', id: 'settings-retention-days', label: '历史保留时间',
+        help: '自动清理超出期限的历史记录。', min: 1, max: 3650, unit: '天'
+      },
+      {
+        key: 'topNDefault', id: 'settings-top-n', label: '默认排行数量',
+        help: '网络页面打开时显示的应用数量。', min: 1, max: 100, unit: '项'
+      }
+    ]
+  }
+];
+
+const fields = fieldGroups.flatMap((group) => group.fields);
+const form = ref<AppSettingsDto>();
+const original = ref<AppSettingsDto>();
+const reloadDialog = ref<HTMLDialogElement>();
 const isLoading = ref(false);
 const isSaving = ref(false);
-const hasLoaded = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
-let successMessageTimer: number | null = null;
+let successMessageTimer: number | undefined;
 let settingsRequestVersion = 0;
-let isPageActive = false;
 
-const validation = computed(() => validateSettings(form));
-
+const validation = computed(() => form.value ? validateSettings(form.value) : {});
 const isBusy = computed(() => isLoading.value || isSaving.value);
-
-const canSave = computed(() =>
-  hasLoaded.value && !isBusy.value && Object.keys(validation.value).length === 0
+const changeCount = computed(() =>
+  fields.filter(({ key }) => form.value?.[key] !== original.value?.[key]).length
 );
+const isDirty = computed(() => changeCount.value > 0);
+const hasErrors = computed(() => Object.keys(validation.value).length > 0);
+const canSave = computed(() => isDirty.value && !isBusy.value && !hasErrors.value);
 
-const isDirty = computed(() =>
-  JSON.stringify(form) !== JSON.stringify(original.value)
-);
-
-const activeProfileId = computed<PerformanceProfileId | null>(() =>
-  performanceProfiles.find((profile) =>
-    Object.entries(profile.values).every(
-      ([key, value]) => form[key as keyof AppSettingsDto] === value
-    )
-  )?.id ?? null
-);
-
-const activeProfileLabel = computed(() =>
-  performanceProfiles.find((profile) => profile.id === activeProfileId.value)?.label ?? '自定义'
-);
-
-const hardwareSamplesPerMinute = computed(() =>
-  formatCompactNumber(safeDivide(60_000, form.hardwareSampleIntervalMs))
-);
-
-const hardwareSamplesPerDay = computed(() =>
-  formatCompactNumber(safeDivide(86_400_000, form.hardwareSampleIntervalMs))
-);
-
-const networkProcessingChecksPerMinute = computed(() =>
-  formatCompactNumber(safeDivide(60_000, form.networkProcessingIntervalMs))
-);
-
-const resourceImpactLabel = computed(() => {
-  if (form.hardwareSampleIntervalMs >= 5000 && form.networkProcessingIntervalMs >= 5000) {
-    return '低占用';
-  }
-
-  if (form.hardwareSampleIntervalMs <= 1000 || form.networkProcessingIntervalMs <= 1000) {
-    return '高频';
-  }
-
-  return '均衡';
+const syncStatus = computed(() => {
+  if (isLoading.value) return '读取中…';
+  if (isSaving.value) return '保存中…';
+  if (isDirty.value) return '尚未保存';
+  return form.value && !errorMessage.value ? '已同步' : '未同步';
 });
 
+const dirtyHint = computed(() => {
+  if (hasErrors.value) return '请检查输入范围';
+  const portChanged = form.value?.httpPort !== original.value?.httpPort;
+  return `${changeCount.value} 项待保存${portChanged ? ' · 端口修改需重启' : ''}`;
+});
+
+const activeProfile = computed(() => performanceProfiles.find(({ values }) =>
+  form.value?.hardwareSampleIntervalMs === values.hardwareSampleIntervalMs &&
+  form.value?.networkProcessingIntervalMs === values.networkProcessingIntervalMs
+));
+
+function rate(durationMs: number, key: keyof PerformanceProfile['values']) {
+  if (!form.value || validation.value[key]) return '—';
+  return Math.round(durationMs / form.value[key]).toLocaleString('zh-CN');
+}
+
 onMounted(() => {
-  isPageActive = true;
   window.addEventListener('beforeunload', handleBeforeUnload);
-  void loadInitialSettings();
+  void loadSettings();
 });
 
 onBeforeUnmount(() => {
-  isPageActive = false;
   settingsRequestVersion++;
   window.removeEventListener('beforeunload', handleBeforeUnload);
-  clearSuccessMessageTimer();
+  window.clearTimeout(successMessageTimer);
 });
 
-onBeforeRouteLeave(() => confirmDiscardChanges());
+onBeforeRouteLeave(() => {
+  if (isSaving.value) {
+    errorMessage.value = '正在保存，请稍候再离开此页面。';
+    return false;
+  }
+  return !isDirty.value || window.confirm('当前设置尚未保存，确定要放弃这些修改吗？');
+});
 
-async function loadSettings(options: { confirmDiscard: boolean }) {
-  if (options.confirmDiscard && !confirmDiscardChanges()) {
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (!isDirty.value && !isSaving.value) return;
+  event.preventDefault();
+  event.returnValue = '';
+}
+
+function refreshSettings() {
+  if (isBusy.value) return;
+  if (isDirty.value) {
+    reloadDialog.value?.showModal();
     return;
   }
+  void loadSettings();
+}
 
+function setSettings(settings: AppSettingsDto) {
+  original.value = settings;
+  form.value = { ...settings };
+}
+
+async function loadSettings() {
+  if (isBusy.value) return;
+  reloadDialog.value?.close();
   const requestVersion = ++settingsRequestVersion;
+  const isRefresh = Boolean(form.value);
   isLoading.value = true;
-  errorMessage.value = '';
-  successMessage.value = '';
+  clearMessages();
 
   try {
-    // 调用后端 /api/settings：加载设置页初始配置
     const loaded = await getSettings();
-    if (!isPageActive || requestVersion !== settingsRequestVersion) return;
-    Object.assign(form, loaded);
-    original.value = { ...loaded };
-    hasLoaded.value = true;
+    if (requestVersion !== settingsRequestVersion) return;
+    setSettings(loaded);
+    if (isRefresh) showSuccessMessage('已重新读取设置');
   } catch (error) {
-    if (isPageActive && requestVersion === settingsRequestVersion) {
+    if (requestVersion === settingsRequestVersion) {
       errorMessage.value = error instanceof Error ? error.message : '加载设置失败。';
     }
   } finally {
@@ -334,63 +301,33 @@ async function loadSettings(options: { confirmDiscard: boolean }) {
   }
 }
 
-function loadInitialSettings() {
-  void loadSettings({ confirmDiscard: false });
-}
-
-function refreshSettings() {
-  void loadSettings({ confirmDiscard: true });
-}
-
 function resetForm() {
-  Object.assign(form, original.value);
-  errorMessage.value = '';
-  successMessage.value = '';
+  if (isBusy.value || !original.value) return;
+  form.value = { ...original.value };
+  showSuccessMessage('已放弃未保存的修改');
 }
 
 function applyPerformanceProfile(profile: PerformanceProfile) {
-  Object.assign(form, profile.values);
-  errorMessage.value = '';
-  successMessage.value = '';
+  if (isBusy.value || !form.value) return;
+  Object.assign(form.value, profile.values);
+  clearMessages();
 }
 
 async function save() {
-  if (!hasLoaded.value || isBusy.value) {
-    return;
-  }
-
-  if (!isDirty.value) {
-    errorMessage.value = '当前没有待保存的修改。';
-    successMessage.value = '';
-    return;
-  }
-
-  if (Object.keys(validation.value).length > 0) {
-    errorMessage.value = '请先修正表单中的非法配置。';
-    successMessage.value = '';
-    return;
-  }
-
+  if (!canSave.value || !form.value || !original.value) return;
   isSaving.value = true;
-  errorMessage.value = '';
-  successMessage.value = '';
+  clearMessages();
   const requestVersion = ++settingsRequestVersion;
-  const payload = { ...form };
+  const payload = { ...form.value };
 
   try {
-    // 调用后端 /api/settings：把当前表单保存到服务端，并用返回值回填页面
     const saved = await saveSettings(payload);
-    if (!isPageActive || requestVersion !== settingsRequestVersion) return;
+    if (requestVersion !== settingsRequestVersion) return;
     const portChanged = saved.httpPort !== original.value.httpPort;
-    Object.assign(form, saved);
-    original.value = { ...saved };
-    showSuccessMessage(
-      portChanged
-        ? '采样、聚合和展示配置已实时生效；HTTP 端口变更需要重启服务。'
-        : '采样、聚合和展示配置已实时生效。'
-    );
+    setSettings(saved);
+    showSuccessMessage(portChanged ? '设置已保存，HTTP 端口变更需要重启服务。' : '设置已保存并生效。');
   } catch (error) {
-    if (isPageActive && requestVersion === settingsRequestVersion) {
+    if (requestVersion === settingsRequestVersion) {
       errorMessage.value = error instanceof Error ? error.message : '保存设置失败。';
     }
   } finally {
@@ -399,45 +336,14 @@ async function save() {
 }
 
 function showSuccessMessage(message: string) {
-  clearSuccessMessageTimer();
+  clearMessages();
   successMessage.value = message;
-  successMessageTimer = window.setTimeout(clearSuccessMessage, 6000);
+  successMessageTimer = window.setTimeout(clearMessages, 6000);
 }
 
-function clearSuccessMessage() {
-  successMessage.value = '';
-  clearSuccessMessageTimer();
-}
-
-function clearSuccessMessageTimer() {
-  if (successMessageTimer == null) return;
+function clearMessages() {
   window.clearTimeout(successMessageTimer);
-  successMessageTimer = null;
-}
-
-function confirmDiscardChanges() {
-  if (isSaving.value) {
-    errorMessage.value = '正在保存，请稍候再离开此页面。';
-    return false;
-  }
-
-  return !isDirty.value || window.confirm('当前设置尚未保存，确定要放弃这些修改吗？');
-}
-
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!isDirty.value && !isSaving.value) {
-    return;
-  }
-
-  event.preventDefault();
-  event.returnValue = '';
-}
-
-function safeDivide(dividend: number, divisor: number) {
-  return Number.isFinite(divisor) && divisor > 0 ? dividend / divisor : 0;
-}
-
-function formatCompactNumber(value: number) {
-  return Math.round(value).toLocaleString('zh-CN');
+  successMessage.value = '';
+  errorMessage.value = '';
 }
 </script>

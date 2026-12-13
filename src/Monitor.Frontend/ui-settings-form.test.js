@@ -23,16 +23,35 @@ const validSettings = {
 test('settings validation accepts boundaries and rejects non-finite values', async () => {
   const { validateSettings } = await loadValidation();
   assert.deepEqual(validateSettings(validSettings), {});
-  assert.equal(Object.hasOwn(validateSettings({ ...validSettings, httpPort: 0 }), 'httpPort'), true);
-  assert.equal(Object.hasOwn(validateSettings({ ...validSettings, topNDefault: 100 }), 'topNDefault'), false);
-  assert.equal(Object.hasOwn(validateSettings({ ...validSettings, aggregateIntervalSeconds: Number.NaN }), 'aggregateIntervalSeconds'), true);
-  assert.equal(Object.hasOwn(validateSettings({ ...validSettings, historyRetentionDays: Number.POSITIVE_INFINITY }), 'historyRetentionDays'), true);
+  const ranges = {
+    httpPort: [1, 65535],
+    hardwareSampleIntervalMs: [500, 60000],
+    networkProcessingIntervalMs: [500, 60000],
+    aggregateIntervalSeconds: [1, 3600],
+    historyRetentionDays: [1, 3650],
+    topNDefault: [1, 100]
+  };
+  for (const [key, [min, max]] of Object.entries(ranges)) {
+    for (const value of [min, max]) {
+      assert.deepEqual(validateSettings({ ...validSettings, [key]: value }), {}, `${key}: ${value}`);
+    }
+    for (const value of ['', min - 1, max + 1, min + 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      assert.deepEqual(Object.keys(validateSettings({ ...validSettings, [key]: value })), [key], `${key}: ${value}`);
+    }
+  }
 });
 
 test('settings page exposes one save action and protects refresh from discarding drafts', async () => {
   const source = await readFile(new URL('./src/views/SettingsView.vue', import.meta.url), 'utf8');
-  assert.match(source, /\{\{ isSaving \? '保存中\.\.\.' : '保存' \}\}/);
+  const saveBar = source.match(/<div v-if="isDirty" class="save-bar">([\s\S]*?)<\/form>/)?.[1] ?? '';
+  assert.equal((source.match(/type="submit"/g) ?? []).length, 1);
+  assert.match(saveBar, /@click="resetForm">放弃修改/);
+  assert.match(saveBar, /type="submit"[^>]*:disabled="!canSave"/);
+  assert.match(saveBar, /isSaving \? '保存中…' : '保存修改'/);
   assert.match(source, /@click="refreshSettings\(\)"/);
-  assert.match(source, /if \(options\.confirmDiscard && !confirmDiscardChanges\(\)\)/);
-  assert.match(source, /isSaving\.value\) \{[\s\S]*?errorMessage\.value = '正在保存/);
+  assert.match(source, /function refreshSettings\(\)[\s\S]*?if \(isDirty\.value\) \{\s*reloadDialog\.value\?\.showModal\(\);\s*return;/);
+  assert.match(source, /<dialog ref="reloadDialog"[\s\S]*?@click="loadSettings">重新读取/);
+  assert.match(source, /onBeforeRouteLeave\([\s\S]*?if \(isSaving\.value\)[\s\S]*?return false;[\s\S]*?!isDirty\.value \|\| window\.confirm/);
+  assert.match(source, /addEventListener\('beforeunload', handleBeforeUnload\)/);
+  assert.match(source, /removeEventListener\('beforeunload', handleBeforeUnload\)/);
 });

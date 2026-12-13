@@ -12,6 +12,11 @@
 
 const apiBase = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
+export function getApplicationIconUrl(kind: 'process' | 'app', key?: string | null) {
+  if (!key || !/^[a-f\d]{64}$/i.test(key)) return null;
+  return `${apiBase}/api/icons/${kind}/${encodeURIComponent(key)}.png`;
+}
+
 // 通用 HTTP 请求封装：统一拼接 API 基地址，并处理后端返回的错误文本
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;

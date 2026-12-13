@@ -1,152 +1,75 @@
 <template>
   <div class="layout">
     <a class="skip-link" href="#main-content">跳转到主要内容</a>
-    <header class="sidebar">
-      <div class="sidebar-brand">
-        <div class="sidebar-brand-copy">
-          <h1>服务器远程监控</h1>
-          <dl class="sidebar-runtime" aria-label="系统运行时间">
-            <div>
-              <dt>开机时间</dt>
-              <dd>{{ formatBootTime(runtimeSnapshot?.sampleTime, runtimeSnapshot?.uptimeSeconds) }}</dd>
-            </div>
-            <div>
-              <dt>运行时间</dt>
-              <dd>{{ formatUptime(runtimeSnapshot?.uptimeSeconds) }}</dd>
-            </div>
-          </dl>
+    <header class="top">
+      <div class="wrap bar">
+        <div class="line wordmark">
+          <svg class="logo" width="33" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <path d="M2 9.2 15.3 2a3.7 3.7 0 0 1 3.4 0L32 9.2 17 17Z" fill="currentColor" />
+            <path d="M2 13.2 17 21l15-7.8v4.6L17 25.6 2 17.8Z" fill="currentColor" opacity=".8" />
+            <path d="M2 21.6 17 29l15-7.4v4.3L17 33 2 25.9Z" fill="currentColor" opacity=".53" />
+            <path d="m11.7 9.8 3.8.1 1.6-3.3 1.8 5 1.5-2.9h2.4" stroke="var(--panel)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+          服务器远程监控
         </div>
-
-        <div class="sidebar-mobile-tools">
-          <div class="nav-utility">
-            <button
-              ref="realtimeButtonRef"
-              type="button"
-              class="nav-utility-button"
-              :class="`is-${connectionState}`"
-              :aria-expanded="showRealtimePanel"
-              aria-haspopup="dialog"
-              :aria-label="`实时通道，当前${connectionStatusText}`"
-              @click="toggleRealtimePanel"
-            >
-              <span class="nav-utility-indicator" :data-state="connectionState" />
-              <span class="nav-utility-label">{{ connectionStatusText }}</span>
-              <AppIcon class="nav-utility-status-icon" name="status" :size="16" />
-            </button>
-
-            <div
-              v-if="showRealtimePanel"
-              ref="realtimePanelRef"
-              class="nav-utility-popover"
-              role="dialog"
-              aria-label="实时通道状态"
-            >
-              <div class="nav-utility-popover-header">
-                <span class="sidebar-meta-label">
-                  <AppIcon name="status" :size="12" />
-                  <span>实时通道</span>
-                </span>
-                <strong>{{ connectionStatusText }}</strong>
-              </div>
-              <p class="nav-utility-popover-text">{{ connectionStatusDescription }}</p>
-              <button
-                type="button"
-                class="nav-utility-action"
-                :disabled="isRealtimeBusy"
-                @click="retryRealtimeConnection"
-              >
-                {{ isRealtimeBusy ? '处理中…' : '重新连接' }}
-              </button>
-            </div>
-          </div>
-
-          <div class="nav-utility">
-            <button
-              ref="themeButtonRef"
-              type="button"
-              class="nav-utility-button"
-              :aria-expanded="showThemeMenu"
-              aria-haspopup="menu"
-              :aria-label="`界面主题，当前${themePreferenceText}`"
-              @click="toggleThemeMenu"
-            >
-              <AppIcon name="palette" :size="16" />
-            </button>
-
-            <div
-              v-if="showThemeMenu"
-              ref="themeMenuRef"
-              class="nav-utility-popover nav-utility-menu"
-              role="menu"
-              aria-label="界面主题"
-            >
-              <button
-                type="button"
-                class="nav-utility-menu-item"
-                :class="{ 'is-active': themePreference === 'system' }"
-                role="menuitemradio"
-                :aria-checked="themePreference === 'system'"
-                @click="setThemePreference('system')"
-              >
-                跟随系统
-              </button>
-              <button
-                type="button"
-                class="nav-utility-menu-item"
-                :class="{ 'is-active': themePreference === 'light' }"
-                role="menuitemradio"
-                :aria-checked="themePreference === 'light'"
-                @click="setThemePreference('light')"
-              >
-                亮色
-              </button>
-              <button
-                type="button"
-                class="nav-utility-menu-item"
-                :class="{ 'is-active': themePreference === 'dark' }"
-                role="menuitemradio"
-                :aria-checked="themePreference === 'dark'"
-                @click="setThemePreference('dark')"
-              >
-                暗色
-              </button>
-            </div>
-          </div>
+        <nav aria-label="主导航">
+          <RouterLink to="/" class="line"><AppIcon name="home" />首页</RouterLink>
+          <RouterLink to="/network" class="line"><AppIcon name="network" />网络</RouterLink>
+          <RouterLink to="/settings" class="line"><AppIcon name="settings" />设置</RouterLink>
+        </nav>
+        <div class="top-tools line">
+          <button
+            ref="realtimeButtonRef" type="button" class="line health" :data-state="connectionState"
+            :aria-label="'实时通道：' + connectionStatusText" aria-haspopup="dialog" @click="showRealtimePanel = true"
+          >
+            <i class="dot" aria-hidden="true"></i>{{ connectionStatusText }}
+          </button>
+          <button
+            ref="themeButtonRef" type="button" class="square" aria-haspopup="dialog" title="切换主题"
+            :aria-label="'切换主题：' + themePreferenceText" @click="showThemeMenu = true"
+          >
+            <AppIcon :name="isDark ? 'moon' : 'sun'" :size="20" />
+          </button>
         </div>
       </div>
-
-      <nav class="sidebar-nav" aria-label="主导航">
-        <div class="sidebar-nav-links">
-          <RouterLink to="/">
-            <span class="nav-link-content">
-              <span class="nav-icon"><AppIcon name="home" :size="16" /></span>
-              <span>首页</span>
-            </span>
-          </RouterLink>
-          <RouterLink to="/network">
-            <span class="nav-link-content">
-              <span class="nav-icon"><AppIcon name="network" :size="16" /></span>
-              <span>网络</span>
-            </span>
-          </RouterLink>
-          <RouterLink to="/settings">
-            <span class="nav-link-content">
-              <span class="nav-icon"><AppIcon name="settings" :size="16" /></span>
-              <span>设置</span>
-            </span>
-          </RouterLink>
-        </div>
-      </nav>
     </header>
-    <main id="main-content" class="content" tabindex="-1">
-      <div v-if="healthNotice" class="health-notice" role="status">{{ healthNotice }}</div>
+    <main id="main-content" class="wrap" tabindex="-1">
+      <div v-if="healthNotice" class="notice health-notice" role="status">{{ healthNotice }}</div>
       <RouterView />
     </main>
+
+    <AccessibleModal :open="showRealtimePanel" title="实时通道" :return-focus="realtimeButtonRef" @close="showRealtimePanel = false">
+      <div class="space modal-head">
+        <h2>实时通道</h2>
+        <button class="square" type="button" aria-label="关闭" @click="showRealtimePanel = false"><AppIcon name="close" :size="20" /></button>
+      </div>
+      <div class="info-row"><span>连接状态</span><b>{{ connectionStatusText }}</b></div>
+      <div class="info-row"><span>运行时间</span><b>{{ formatUptime(runtimeSnapshot?.uptimeSeconds) }}</b></div>
+      <div class="info-row"><span>开机时间</span><b>{{ formatBootTime(runtimeSnapshot?.sampleTime, runtimeSnapshot?.uptimeSeconds) }}</b></div>
+      <p class="small" role="status">{{ connectionStatusDescription }}</p>
+      <div v-if="connectionState === 'disconnected'" class="modal-foot">
+        <button class="btn primary" type="button" @click="retryRealtimeConnection">重新连接</button>
+      </div>
+    </AccessibleModal>
+    <AccessibleModal :open="showThemeMenu" title="外观" :return-focus="themeButtonRef" @close="showThemeMenu = false">
+      <div class="space modal-head">
+        <h2>外观</h2>
+        <button class="square" type="button" aria-label="关闭" @click="showThemeMenu = false"><AppIcon name="close" :size="20" /></button>
+      </div>
+      <button
+        v-for="option in themes" :key="option.value" type="button" class="choice"
+        :aria-pressed="themePreference === option.value" @click="setThemePreference(option.value)"
+      >
+        <span class="line"><AppIcon :name="option.icon" />{{ option.label }}</span>
+        <AppIcon v-if="themePreference === option.value" name="check" />
+      </button>
+    </AccessibleModal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import AccessibleModal from './components/AccessibleModal.vue';
 import AppIcon from './components/AppIcon.vue';
 import { getHardwareRealtime, getHealth } from './services/api';
 import type { HealthDto } from './types/monitor';
@@ -157,7 +80,18 @@ import {
   subscribeRealtimeConnectionState
 } from './services/realtime';
 
-type ThemePreference = 'system' | 'light' | 'dark';
+const themes = [
+  { value: 'system', icon: 'monitor', label: '跟随系统' },
+  { value: 'light', icon: 'sun', label: '亮色' },
+  { value: 'dark', icon: 'moon', label: '暗色' }
+] as const;
+type ThemePreference = typeof themes[number]['value'];
+
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const systemDark = ref(systemTheme.matches);
+function handleSystemTheme() {
+  systemDark.value = systemTheme.matches;
+}
 
 const themeStorageKey = 'monitor.frontend.theme';
 const connectionState = ref<RealtimeConnectionState>('disconnected');
@@ -165,9 +99,7 @@ const themePreference = ref<ThemePreference>('system');
 const showRealtimePanel = ref(false);
 const showThemeMenu = ref(false);
 const realtimeButtonRef = ref<HTMLElement | null>(null);
-const realtimePanelRef = ref<HTMLElement | null>(null);
 const themeButtonRef = ref<HTMLElement | null>(null);
-const themeMenuRef = ref<HTMLElement | null>(null);
 let unsubscribeConnectionState: (() => void) | null = null;
 const health = ref<HealthDto | null>(null);
 const runtimeSnapshot = ref<RuntimeSnapshot | null>(null);
@@ -237,8 +169,7 @@ onMounted(() => {
   themePreference.value = savedTheme;
   applyThemePreference(savedTheme);
 
-  document.addEventListener('pointerdown', handleDocumentPointerDown);
-  document.addEventListener('keydown', handleDocumentKeydown);
+  systemTheme.addEventListener('change', handleSystemTheme);
 
   unsubscribeConnectionState = subscribeRealtimeConnectionState((state) => {
     connectionState.value = state;
@@ -254,8 +185,7 @@ onUnmounted(() => {
   stopHealthPolling();
   document.removeEventListener('visibilitychange', handleHealthVisibility);
   unsubscribeConnectionState?.();
-  document.removeEventListener('pointerdown', handleDocumentPointerDown);
-  document.removeEventListener('keydown', handleDocumentKeydown);
+  systemTheme.removeEventListener('change', handleSystemTheme);
 });
 
 watch(themePreference, (value) => {
@@ -279,7 +209,7 @@ const connectionStatusText = computed(() => {
 const connectionStatusDescription = computed(() => {
   switch (connectionState.value) {
     case 'connected':
-      return '实时推送工作正常，首页会持续接收最新状态。';
+      return '实时通道已连接，采样时间与采集状态请以页面显示为准。';
     case 'connecting':
       return '正在建立连接，请稍候。';
     case 'reconnecting':
@@ -289,20 +219,8 @@ const connectionStatusDescription = computed(() => {
   }
 });
 
-const themePreferenceText = computed(() => {
-  switch (themePreference.value) {
-    case 'light':
-      return '亮色';
-    case 'dark':
-      return '暗色';
-    default:
-      return '跟随系统';
-  }
-});
-
-const isRealtimeBusy = computed(
-  () => connectionState.value === 'connecting' || connectionState.value === 'reconnecting'
-);
+const isDark = computed(() => themePreference.value === 'system' ? systemDark.value : themePreference.value === 'dark');
+const themePreferenceText = computed(() => themes.find((option) => option.value === themePreference.value)?.label);
 
 function readSavedThemePreference(): ThemePreference {
   if (typeof window === 'undefined') return 'system';
@@ -332,25 +250,6 @@ function applyThemePreference(value: ThemePreference) {
   root.dataset.theme = value;
 }
 
-function toggleRealtimePanel() {
-  showRealtimePanel.value = !showRealtimePanel.value;
-  if (showRealtimePanel.value) {
-    showThemeMenu.value = false;
-  }
-}
-
-function toggleThemeMenu() {
-  showThemeMenu.value = !showThemeMenu.value;
-  if (showThemeMenu.value) {
-    showRealtimePanel.value = false;
-  }
-}
-
-function closeUtilityOverlays() {
-  showRealtimePanel.value = false;
-  showThemeMenu.value = false;
-}
-
 function setThemePreference(value: ThemePreference) {
   themePreference.value = value;
   showThemeMenu.value = false;
@@ -360,33 +259,5 @@ function retryRealtimeConnection() {
   void startRealtimeConnection().catch(() => {
     connectionState.value = 'disconnected';
   });
-}
-
-function handleDocumentPointerDown(event: PointerEvent) {
-  const target = event.target;
-  if (!(target instanceof Node)) {
-    return;
-  }
-
-  if (
-    containsTarget(realtimeButtonRef.value, target) ||
-    containsTarget(realtimePanelRef.value, target) ||
-    containsTarget(themeButtonRef.value, target) ||
-    containsTarget(themeMenuRef.value, target)
-  ) {
-    return;
-  }
-
-  closeUtilityOverlays();
-}
-
-function handleDocumentKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    closeUtilityOverlays();
-  }
-}
-
-function containsTarget(element: HTMLElement | null, target: Node) {
-  return Boolean(element?.contains(target));
 }
 </script>

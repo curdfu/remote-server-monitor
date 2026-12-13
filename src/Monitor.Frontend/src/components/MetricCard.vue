@@ -1,35 +1,71 @@
 <template>
-  <article class="card metric-card metric-card-hero" :class="toneClass">
-    <div class="metric-top">
-      <span class="metric-label">{{ label }}</span>
-      <span v-if="badge" class="metric-badge">{{ badge }}</span>
+  <div class="gauge" :class="{ danger: pressure === 'danger' }">
+    <div class="line gauge-label">
+      <AppIcon :name="icon" :size="18" />{{ label }}
+      <span v-if="badge" class="flag"><AppIcon name="alarm" :size="13" />{{ badge }}</span>
     </div>
-    <strong class="metric-value" :class="{ 'metric-value-small': smallValue }">{{ value }}</strong>
-    <div v-if="fill !== null" class="metric-track" aria-hidden="true">
-      <span :style="{ width: `${fill}%` }"></span>
+    <div class="gauge-body">
+      <strong class="reading" :class="{ warning: badge }">{{ value }}<span
+        v-if="value !== '--'"
+        class="unit"
+        :class="{ pct: unit === '%' }"
+      >{{ unit }}</span></strong>
+      <svg
+        class="spark"
+        viewBox="0 0 120 42"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        :style="{ color: colors[icon] }"
+      >
+        <g v-for="path in sparkPaths" :key="path.timestamp" transform="translate(1 5)">
+          <circle v-if="path.single" :cx="path.single.x" :cy="path.single.y" r="1.8" fill="currentColor" />
+          <template v-else>
+            <polygon :points="path.area" fill="currentColor" fill-opacity=".085" />
+            <polyline
+              :points="path.line"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+            />
+          </template>
+        </g>
+      </svg>
     </div>
-    <span v-if="hint" class="metric-hint" :title="hint">{{ hint }}</span>
-  </article>
+    <div class="hint"><slot /></div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-
-type MetricTone = 'default' | 'info' | 'success' | 'warning' | 'danger';
+import AppIcon from './AppIcon.vue';
+import { buildTrendPaths, getTrendGapMs, getTrendWindow, splitTrendSegments } from '../utils/trendGeometry';
+import type { ResourcePressure } from '../utils/telemetryState';
+import type { TrendGeometryPoint } from '../utils/trendGeometry';
 
 const props = defineProps<{
   label: string;
+  icon: 'cpu' | 'memory' | 'temp';
   value: string;
-  hint?: string;
+  unit: string;
+  pressure: ResourcePressure;
   badge?: string;
-  tone?: MetricTone;
-  smallValue?: boolean;
-  percent?: number | null;
+  points: TrendGeometryPoint[];
+  windowEndMs: number;
+  sampleIntervalMs: number | null;
 }>();
 
-const toneClass = computed(() => `metric-tone-${props.tone ?? 'default'}`);
-const fill = computed(() => {
-  const value = props.percent;
-  return value == null || !Number.isFinite(value) ? null : Math.max(0, Math.min(100, value));
+const colors = { cpu: 'var(--signal)', memory: 'var(--memory)', temp: 'var(--hot)' };
+const sparkPaths = computed(() => {
+  const window = getTrendWindow(props.points, 15 * 60 * 1000, props.windowEndMs);
+  const recent = props.points.filter((point) => Date.parse(point.time) >= window.startMs);
+  const segments = splitTrendSegments(recent, getTrendGapMs(props.sampleIntervalMs));
+  if (!segments.length) return [];
+  const values = segments.flatMap(({ points }) => points.map(({ value }) => value));
+  const min = Math.min(...values);
+  const max = Math.max(min + 1, ...values);
+  return buildTrendPaths(segments, window, { min, max }, 116, 30, 12, 37);
 });
 </script>

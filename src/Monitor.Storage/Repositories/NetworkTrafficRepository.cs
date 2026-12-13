@@ -36,6 +36,23 @@ public sealed class NetworkTrafficRepository(
         Download
     }
 
+    public async Task<string?> GetRegisteredExecutablePathAsync(
+        string appKey, CancellationToken cancellationToken = default)
+    {
+        // 只读采集器登记的路径。ignored_network_apps 的路径由客户端提供，不能用于文件访问。
+        var livePath = appRegistry.GetByAppKey(appKey)?.ExecutablePath;
+        if (!string.IsNullOrWhiteSpace(livePath))
+        {
+            return livePath;
+        }
+
+        await using var connection = await dbConnectionFactory.OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT executable_path FROM app_registry WHERE app_key = $appKey;";
+        command.Parameters.AddWithValue("$appKey", appKey);
+        return await command.ExecuteScalarAsync(cancellationToken) as string;
+    }
+
     public Task SaveAsync(IReadOnlyList<TrafficBucket> buckets, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(buckets);
